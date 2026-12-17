@@ -33,9 +33,18 @@ export const siteConfig = {
     { label: "Register", href: "/register" },
   ],
   heroImages: [
-    { src: "/images/hero-1.jpg", alt: "CaterPro event photo 1" },
-    { src: "/images/hero-2.jpg", alt: "CaterPro event photo 2" },
-    { src: "/images/hero-3.jpg", alt: "CaterPro event photo 3" },
+    {
+      src: "/images/buffet-catering-wedding-style-dark-silver-amber_921860-162379.jpg",
+      alt: "Elegant wedding catering buffet",
+    },
+    {
+      src: "/images/catering-food-long-table-party_41969-39733.jpg",
+      alt: "Long catering table set for a party",
+    },
+    {
+      src: "/images/elevate-your-event-with-our-exquisite-indoor-catering-buffet-feast-senses-delight-your-guests_128650-3965.jpg",
+      alt: "Indoor catering buffet spread for a celebratory event",
+    },
   ],
   footer: {
     quickLinks: [

@@ -4,6 +4,9 @@ export type MenuItem = {
   id: string;
   name: string;
   description?: string;
+  image?: string | null;
+  imageAlt?: string;
+  category?: string;
 };
 
 export type Package = {

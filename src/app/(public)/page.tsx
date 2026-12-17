@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AfterMealDelights } from "@/components/home/AfterMealDelights";
 import { FeaturedPackages } from "@/components/home/FeaturedPackages";
 import { Hero } from "@/components/home/Hero";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -20,6 +21,7 @@ export default function HomePage() {
       <FeaturedPackages />
       <HowItWorks />
       <PopularCategories />
+      <AfterMealDelights />
       <WhyChooseUs />
       <Testimonials />
       <PartnerCta />

@@ -43,7 +43,7 @@ export function HeroImageStack({ images }: { images: HeroImageItem[] }) {
   }
 
   return (
-    <div className="relative mx-auto aspect-[4/5] w-full max-w-sm sm:max-w-md">
+    <div className="relative mx-auto aspect-[3/2] w-full max-w-sm sm:max-w-md">
       {images.map((image, id) => {
         const depth = stack.indexOf(id);
         const distanceFromFront = stack.length - 1 - depth;
@@ -59,7 +59,7 @@ export function HeroImageStack({ images }: { images: HeroImageItem[] }) {
             aria-label={`Bring ${image.alt} to front`}
             onClick={() => bringToFront(id)}
             className={cn(
-              "absolute inset-0 cursor-pointer overflow-hidden rounded-2xl ring-1 ring-brand-charcoal/10 outline-none focus-visible:ring-4 focus-visible:ring-brand-orange/70 motion-reduce:transition-none!",
+              "absolute inset-0 cursor-pointer overflow-hidden rounded-2xl bg-white ring-1 ring-brand-charcoal/10 outline-none focus-visible:ring-4 focus-visible:ring-brand-orange/70 motion-reduce:transition-none!",
               isFront
                 ? "shadow-2xl"
                 : "shadow-xl hover:ring-brand-orange/50 hover:shadow-2xl"
@@ -78,7 +78,7 @@ export function HeroImageStack({ images }: { images: HeroImageItem[] }) {
                 alt={image.alt}
                 fill
                 sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 40vw"
-                className="object-cover"
+                className="object-contain object-center"
               />
             ) : (
               <span
