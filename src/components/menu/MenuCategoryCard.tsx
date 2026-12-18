@@ -48,7 +48,7 @@ export function MenuCategoryCard({
               className={cn(
                 "object-center",
                 isContain
-                  ? "object-contain"
+                  ? "object-contain p-[6%]"
                   : "object-cover transition-transform duration-500 group-hover:scale-105"
               )}
               unoptimized

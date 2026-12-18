@@ -10,8 +10,9 @@ export type AfterMealCategory = MenuCategory & {
  * Static "After Meal Delights" category content.
  * `image` is a public path from `public/images/`; swap this list for API
  * data later without touching the section components.
- * `imageFit: "contain"` keeps portrait photos fully visible (white mat),
- * landscape photos default to "cover".
+ * `imageFit: "contain"` keeps photos fully visible over a blurred backdrop
+ * (with a margin so the blur shows on all sides); `imageFit: "cover"` fills
+ * the frame edge to edge.
  */
 export const afterMealCategories: AfterMealCategory[] = [
   {
@@ -20,7 +21,7 @@ export const afterMealCategories: AfterMealCategory[] = [
     description: "Desserts, Cakes, Pastries and Sweets.",
     image: "/images/cat-9.jpg",
     imageAlt: "Assorted cupcakes, cakes and chocolate desserts",
-    imageFit: "cover",
+    imageFit: "contain",
     icon: CakeSliceIcon,
   },
   {

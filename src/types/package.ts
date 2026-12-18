@@ -1,4 +1,5 @@
 import type { Category } from "./category";
+import type { User } from "./user";
 
 export type MenuItem = {
   id: string;
@@ -9,6 +10,11 @@ export type MenuItem = {
   category?: string;
 };
 
+export type PackageManager = Pick<User, "id" | "name"> & {
+  image?: string | null;
+  email?: string;
+};
+
 export type Package = {
   id: string;
   name: string;
@@ -16,8 +22,11 @@ export type Package = {
   categoryId: string;
   category?: Category;
   pricePerPerson: number;
+  minimumGuests?: number;
   image?: string;
+  images?: string[];
   menuItems?: MenuItem[];
+  manager?: PackageManager;
   isFeatured?: boolean;
   createdAt: string;
   updatedAt?: string;
