@@ -61,11 +61,6 @@ export const siteConfig = {
       { label: "Birthday & Private Parties", href: "/packages" },
       { label: "Custom Menus", href: "/packages" },
     ],
-    contact: {
-      email: "hello@caterpro.com",
-      phone: "+1 (555) 123-4567",
-      address: "123 Catering Lane, Suite 100",
-    },
     socials: [
       { label: "Facebook", href: "#", icon: FacebookIcon },
       { label: "Instagram", href: "#", icon: InstagramIcon },

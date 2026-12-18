@@ -295,7 +295,12 @@ export function RegisterForm() {
           </p>
         )}
 
-        <Button type="submit" size="lg" disabled={submitting} className="w-full">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={submitting}
+          className="w-full bg-brand-forest text-white hover:bg-brand-forest/85"
+        >
           {submitting ? "Creating account..." : "Create account"}
           <UserPlusIcon />
         </Button>

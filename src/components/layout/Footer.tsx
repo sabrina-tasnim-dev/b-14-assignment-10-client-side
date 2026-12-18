@@ -1,13 +1,7 @@
 import Link from "next/link";
-import { MailIcon, MapPinIcon, PhoneIcon, UtensilsCrossedIcon } from "lucide-react";
+import { ArrowRightIcon, UtensilsCrossedIcon } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { NewsletterForm } from "./NewsletterForm";
-
-const contactRows = [
-  { label: "Email", value: siteConfig.footer.contact.email, href: `mailto:${siteConfig.footer.contact.email}`, icon: MailIcon },
-  { label: "Phone", value: siteConfig.footer.contact.phone, href: `tel:${siteConfig.footer.contact.phone.replace(/[^+\d]/g, "")}`, icon: PhoneIcon },
-  { label: "Address", value: siteConfig.footer.contact.address, href: "/contact", icon: MapPinIcon },
-];
 
 function FooterHeading({ children }: { children: string }) {
   return (
@@ -95,32 +89,18 @@ export function Footer() {
         <div className="flex flex-col gap-6 lg:col-span-4">
           <div>
             <FooterHeading>Contact</FooterHeading>
-            <ul className="mt-4 flex flex-col gap-3">
-              {contactRows.map((row) => {
-                const Icon = row.icon;
-                return (
-                  <li key={row.label} className="flex items-start gap-3 text-sm">
-                    <span
-                      aria-hidden="true"
-                      className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-forest/60 text-brand-light"
-                    >
-                      <Icon className="size-4" />
-                    </span>
-                    <span>
-                      <span className="block text-xs font-medium uppercase tracking-wide text-brand-cream/60">
-                        {row.label}
-                      </span>
-                      <a
-                        href={row.href}
-                        className="text-brand-cream/85 transition-colors outline-none hover:text-brand-light focus-visible:ring-3 focus-visible:ring-brand-orange/60"
-                      >
-                        {row.value}
-                      </a>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-brand-cream/75">
+              Questions about packages, existing bookings or partnerships are
+              handled through our contact page, where you can prepare a catering
+              or event enquiry.
+            </p>
+            <Link
+              href="/contact"
+              className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-lg bg-brand-forest px-4 py-2 text-sm font-medium text-white transition-colors outline-none hover:bg-brand-forest/85 focus-visible:ring-3 focus-visible:ring-brand-light/60"
+            >
+              Contact us
+              <ArrowRightIcon aria-hidden="true" className="size-4" />
+            </Link>
           </div>
           <NewsletterForm />
         </div>

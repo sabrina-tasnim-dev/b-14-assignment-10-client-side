@@ -187,7 +187,12 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           </p>
         )}
 
-        <Button type="submit" size="lg" disabled={submitting} className="w-full">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={submitting}
+          className="w-full bg-brand-forest text-white hover:bg-brand-forest/85"
+        >
           {submitting ? "Signing in..." : "Sign in"}
           <LogInIcon />
         </Button>

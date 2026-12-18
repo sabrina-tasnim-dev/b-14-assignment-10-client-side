@@ -6,7 +6,6 @@ import { SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { siteConfig } from "@/config/site";
 
 export type ContactFormValues = {
   name: string;
@@ -17,14 +16,7 @@ export type ContactFormValues = {
 
 type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
 
-type ContactFormStatus = "idle" | "notice" | "sent" | "failed";
-
-type ContactFormProps = {
-  onSubmit?: (values: ContactFormValues) => void | Promise<void>;
-};
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SUPPORT_EMAIL = siteConfig.footer.contact.email;
 
 const initialValues: ContactFormValues = {
   name: "",
@@ -69,12 +61,11 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function ContactForm({ onSubmit }: ContactFormProps) {
+export function ContactForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<ContactFormValues>(initialValues);
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [status, setStatus] = useState<ContactFormStatus>("idle");
-  const [submitting, setSubmitting] = useState(false);
+  const [notified, setNotified] = useState(false);
 
   function handleChange(field: keyof ContactFormValues) {
     return (
@@ -82,14 +73,14 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
     ) => {
       const next = { ...values, [field]: event.target.value };
       setValues(next);
-      setStatus("idle");
+      setNotified(false);
       if (Object.keys(errors).length > 0) {
         setErrors(validateContactForm(next));
       }
     };
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const validation = validateContactForm(values);
@@ -104,36 +95,18 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
       return;
     }
 
-    if (!onSubmit) {
-      setStatus("notice");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await onSubmit({
-        name: values.name.trim(),
-        email: values.email.trim(),
-        subject: values.subject.trim(),
-        message: values.message.trim(),
-      });
-      setStatus("sent");
-      setValues(initialValues);
-      setErrors({});
-    } catch {
-      setStatus("failed");
-    } finally {
-      setSubmitting(false);
-    }
+    setNotified(true);
   }
 
   return (
     <div className="rounded-2xl bg-white p-6 ring-1 ring-brand-forest/10 sm:p-8">
       <h2 className="font-heading text-2xl font-semibold text-brand-charcoal">
-        Send a message
+        Prepare a message
       </h2>
       <p className="mt-2 text-sm text-brand-forest">
-        Fill in the form below and our team will get back to you.
+        Online messaging is not available yet, so this form cannot send your
+        message. You can still fill in your details to prepare your catering or
+        event enquiry.
       </p>
 
       <form
@@ -244,47 +217,13 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
           <FieldError id="contact-message-error" message={errors.message} />
         </div>
 
-        {status === "notice" && (
+        {notified && (
           <p
             role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            className="rounded-lg border border-brand-forest/25 bg-brand-light/40 px-4 py-3 text-sm text-brand-forest"
           >
-            We couldn&apos;t send your message because online messaging
-            isn&apos;t available yet. Please email us directly at{" "}
-            <a
-              href={`mailto:${SUPPORT_EMAIL}`}
-              className="font-medium underline underline-offset-2"
-            >
-              {SUPPORT_EMAIL}
-            </a>
-            .
-          </p>
-        )}
-
-        {status === "failed" && (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-          >
-            Something went wrong while sending your message. Please try again
-            or email us at{" "}
-            <a
-              href={`mailto:${SUPPORT_EMAIL}`}
-              className="font-medium underline underline-offset-2"
-            >
-              {SUPPORT_EMAIL}
-            </a>
-            .
-          </p>
-        )}
-
-        {status === "sent" && (
-          <p
-            role="status"
-            className="rounded-lg border border-brand-forest/20 bg-brand-light/40 px-4 py-3 text-sm text-brand-forest"
-          >
-            Thanks — your message has been sent. We&apos;ll get back to you
-            soon.
+            Your message has not been sent — online messaging is not available
+            yet on CaterPro. Please check back later.
           </p>
         )}
 
@@ -293,8 +232,8 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
             Fields marked with <span className="text-brand-orange">*</span> are
             required.
           </p>
-          <Button type="submit" size="lg" disabled={submitting}>
-            {submitting ? "Sending..." : "Send message"}
+          <Button type="submit" size="lg">
+            Send message
             <SendIcon />
           </Button>
         </div>

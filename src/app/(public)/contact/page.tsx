@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import {
-  ClockIcon,
-  MailIcon,
-  MapPinIcon,
-  MessageCircleIcon,
-  PhoneIcon,
+  CalendarIcon,
+  ClipboardListIcon,
+  HandshakeIcon,
+  InfoIcon,
+  ListChecksIcon,
+  MessageSquareIcon,
 } from "lucide-react";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -15,41 +15,45 @@ export const metadata: Metadata = {
     "Get in touch with CaterPro about packages, bookings, partnerships or any questions about your event.",
 };
 
-const { contact } = siteConfig.footer;
-
-const channels = [
+const enquiryTypes = [
   {
-    icon: MailIcon,
-    label: "Email",
-    value: contact.email,
-    href: `mailto:${contact.email}`,
+    icon: ClipboardListIcon,
+    title: "Catering enquiries",
+    description:
+      "Share the event type, date, location and expected guest count so we can point you towards the right packages.",
   },
   {
-    icon: PhoneIcon,
-    label: "Phone",
-    value: contact.phone,
-    href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`,
+    icon: CalendarIcon,
+    title: "Existing bookings",
+    description:
+      "Keep your booking reference and event details handy when you have questions about an event you have already booked.",
   },
   {
-    icon: MapPinIcon,
-    label: "Address",
-    value: contact.address,
-    href: null,
+    icon: MessageSquareIcon,
+    title: "Event & menu questions",
+    description:
+      "Tell us about dietary requirements, service style and your schedule so menu and logistics questions are easy to answer.",
+  },
+  {
+    icon: HandshakeIcon,
+    title: "Partnership enquiries",
+    description:
+      "Catering teams interested in listing packages can describe their service areas, specialties and sample menus.",
   },
 ];
 
 const goodToKnow = [
   {
-    icon: MessageCircleIcon,
-    title: "Booking questions",
+    icon: ListChecksIcon,
+    title: "What to include",
     description:
-      "Include your event date, location and expected guest count so we can answer precisely.",
+      "Event date, location, guest count and any dietary requirements make it much easier to understand what you need.",
   },
   {
-    icon: ClockIcon,
-    title: "Partnership enquiries",
+    icon: InfoIcon,
+    title: "Online Enquiry Status",
     description:
-      "Tell us about your catering team and the kinds of packages you would like to list.",
+      "Online messaging is not available yet. You can use this form to prepare your enquiry, but it cannot be submitted through the website at this time.",
   },
 ];
 
@@ -66,32 +70,37 @@ export default function ContactPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-base text-brand-forest sm:text-lg">
             Questions about a package, an existing booking or becoming a
-            CaterPro partner? Send us a message and our team will respond as
-            soon as possible.
+            CaterPro partner? Use the guide below to prepare a clear catering
+            or event enquiry.
           </p>
         </div>
       </header>
 
       <section aria-labelledby="contact-details-heading" className="bg-brand-cream">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-16 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-12 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-start gap-10 px-4 pb-16 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-12 lg:px-8">
           <div className="flex flex-col gap-6">
             <div>
               <h2
                 id="contact-details-heading"
                 className="font-heading text-2xl font-semibold text-brand-charcoal"
               >
-                Reach us directly
+                Contacting CaterPro
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-brand-forest">
-                Prefer to contact us yourself? Use any of the channels below.
+                A little context about your event goes a long way. Pick the
+                topic that matches your question so your enquiry is easy to act
+                on.
               </p>
             </div>
 
             <ul className="flex flex-col gap-4">
-              {channels.map((channel) => {
-                const Icon = channel.icon;
-                const body = (
-                  <>
+              {enquiryTypes.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li
+                    key={item.title}
+                    className="flex items-center gap-4 rounded-xl bg-white p-5 ring-1 ring-brand-forest/10"
+                  >
                     <span
                       aria-hidden="true"
                       className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-light text-brand-forest"
@@ -99,30 +108,13 @@ export default function ContactPage() {
                       <Icon className="size-5" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-xs font-semibold tracking-wider text-brand-forest/80 uppercase">
-                        {channel.label}
+                      <span className="block text-sm font-semibold text-brand-charcoal">
+                        {item.title}
                       </span>
-                      <span className="mt-0.5 block break-words text-sm font-medium text-brand-charcoal">
-                        {channel.value}
+                      <span className="mt-1 block text-sm leading-relaxed text-brand-forest/90">
+                        {item.description}
                       </span>
                     </span>
-                  </>
-                );
-
-                return (
-                  <li key={channel.label}>
-                    {channel.href ? (
-                      <a
-                        href={channel.href}
-                        className="group flex items-center gap-4 rounded-xl bg-white p-5 ring-1 ring-brand-forest/10 outline-none transition-all hover:ring-brand-orange/60 focus-visible:ring-3 focus-visible:ring-brand-orange/60"
-                      >
-                        {body}
-                      </a>
-                    ) : (
-                      <div className="flex items-center gap-4 rounded-xl bg-white p-5 ring-1 ring-brand-forest/10">
-                        {body}
-                      </div>
-                    )}
                   </li>
                 );
               })}

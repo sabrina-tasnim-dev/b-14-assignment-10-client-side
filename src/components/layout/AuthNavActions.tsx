@@ -42,6 +42,7 @@ export function AuthNavActions({
     <div className={cn("flex items-center gap-2", className)}>
       {siteConfig.authLinks.map((link) => {
         const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+        const isLogin = link.href === "/login";
         return (
           <Link
             key={link.href}
@@ -49,11 +50,15 @@ export function AuthNavActions({
             aria-current={active ? "page" : undefined}
             className={cn(
               buttonVariants({
-                variant: link.href === "/login" ? "outline" : "default",
+                variant: "default",
                 size,
               }),
+              "border-transparent text-white transition-colors focus-visible:ring-brand-forest/40",
+              isLogin
+                ? "bg-brand-forest hover:bg-brand-forest/85"
+                : "bg-brand-orange hover:bg-brand-orange/85",
               itemClassName,
-              active && "border-brand-forest bg-brand-light/60 text-brand-forest"
+              active && "ring-2 ring-brand-forest/40"
             )}
           >
             {link.label}
