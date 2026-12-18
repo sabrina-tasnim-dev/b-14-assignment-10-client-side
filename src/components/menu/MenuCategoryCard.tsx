@@ -16,14 +16,14 @@ export function MenuCategoryCard({
   icon: Icon = UtensilsCrossedIcon,
   className,
 }: MenuCategoryCardProps) {
-  const fit = category.imageFit ?? "cover";
+  const fit = category.imageFit ?? "contain";
   const isContain = fit === "contain";
 
   const body = (
     <>
       <div
         className={cn(
-          "relative aspect-[4/3] w-full overflow-hidden",
+          "relative aspect-[4/3] w-full shrink-0 overflow-hidden",
           isContain && "bg-white"
         )}
       >

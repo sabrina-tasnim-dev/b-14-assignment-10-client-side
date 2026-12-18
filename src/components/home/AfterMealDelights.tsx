@@ -55,7 +55,7 @@ export function AfterMealDelights({
             <div
               role="status"
               aria-label="Loading after meal delights"
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
               <CategoryCardSkeleton />
               <CategoryCardSkeleton />
@@ -74,7 +74,7 @@ export function AfterMealDelights({
               description="Desserts, drinks and other after meal delights will appear here once they are published."
             />
           ) : (
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((category) => (
                 <MenuCategoryCard
                   key={category.id}
