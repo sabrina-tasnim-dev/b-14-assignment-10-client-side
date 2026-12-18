@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MenuIcon, UtensilsCrossedIcon, XIcon } from "lucide-react";
 import { cn } from "cn";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { AuthNavActions } from "@/components/layout/AuthNavActions";
 import { siteConfig } from "@/config/site";
 
 function isActivePath(pathname: string, href: string) {
@@ -75,28 +76,7 @@ export function Navbar() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          {siteConfig.authLinks.map((link) => {
-            const active = isActivePath(pathname, link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  buttonVariants({
-                    variant: link.href === "/login" ? "outline" : "default",
-                    size: "sm",
-                  }),
-                  active &&
-                    "border-brand-forest bg-brand-light/60 text-brand-forest"
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </div>
+        <AuthNavActions className="hidden items-center gap-2 md:flex" />
 
         <Button
           type="button"
@@ -132,29 +112,11 @@ export function Navbar() {
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex gap-2 border-t border-brand-forest/10 pt-3">
-              {siteConfig.authLinks.map((link) => {
-                const active = isActivePath(pathname, link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      buttonVariants({
-                        variant: link.href === "/login" ? "outline" : "default",
-                      }),
-                      "flex-1",
-                      active &&
-                        "border-brand-forest bg-brand-light/60 text-brand-forest"
-                    )}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
+            <AuthNavActions
+              className="mt-3 flex gap-2 border-t border-brand-forest/10 pt-3"
+              itemClassName="flex-1"
+              size="default"
+            />
           </nav>
         </div>
       )}
