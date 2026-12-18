@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen">{children}</div>;
+export default function DashboardLayout(props: LayoutProps<"/dashboard">) {
+  return <DashboardShell>{props.children}</DashboardShell>;
 }

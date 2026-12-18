@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 
 export default function CustomerDashboardPage() {
-  return <PagePlaceholder title="Customer Dashboard" />;
+  return <DashboardOverview />;
 }

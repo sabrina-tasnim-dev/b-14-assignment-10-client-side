@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 
 export default function AdminDashboardPage() {
-  return <PagePlaceholder title="Admin Dashboard" />;
+  return <DashboardOverview />;
 }

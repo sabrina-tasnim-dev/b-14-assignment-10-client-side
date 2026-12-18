@@ -1,5 +1,8 @@
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { BookingDetailsView } from "@/components/dashboard/BookingDetailsView";
 
-export default function BookingDetailsPage() {
-  return <PagePlaceholder title="Booking Details" />;
+export default async function CustomerBookingDetailsPage({
+  params,
+}: PageProps<"/dashboard/customer/bookings/[id]">) {
+  const { id } = await params;
+  return <BookingDetailsView id={id} scope="customer" />;
 }

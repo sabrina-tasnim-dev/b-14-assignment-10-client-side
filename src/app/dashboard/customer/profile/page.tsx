@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { ProfileView } from "@/components/dashboard/ProfileView";
 
 export default function CustomerProfilePage() {
-  return <PagePlaceholder title="Profile" />;
+  return <ProfileView />;
 }
