@@ -65,7 +65,7 @@ const audiences = [
   },
 ];
 
-const storyImage = siteConfig.heroImages[1];
+const storyImage = siteConfig.heroImages[2];
 
 export default function AboutPage() {
   return (

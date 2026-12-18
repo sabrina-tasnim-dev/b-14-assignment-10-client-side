@@ -11,6 +11,14 @@ type MenuCategoryCardProps = {
   className?: string;
 };
 
+const imageFrameClasses =
+  "relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-brand-cream";
+
+const imageClasses = "object-center object-contain p-[6%]";
+
+const coverImageClasses =
+  "object-center object-cover transition-transform duration-500 group-hover:scale-105";
+
 export function MenuCategoryCard({
   category,
   icon: Icon = UtensilsCrossedIcon,
@@ -21,36 +29,15 @@ export function MenuCategoryCard({
 
   const body = (
     <>
-      <div
-        className={cn(
-          "relative aspect-[4/3] w-full shrink-0 overflow-hidden",
-          isContain && "bg-white"
-        )}
-      >
+      <div className={imageFrameClasses}>
         {category.image ? (
           <>
-            {isContain && (
-              <Image
-                src={category.image}
-                alt=""
-                aria-hidden="true"
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="scale-110 object-cover blur-lg"
-                unoptimized
-              />
-            )}
             <Image
               src={category.image}
               alt={category.imageAlt ?? category.name}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className={cn(
-                "object-center",
-                isContain
-                  ? "object-contain p-[6%]"
-                  : "object-cover transition-transform duration-500 group-hover:scale-105"
-              )}
+              className={isContain ? imageClasses : coverImageClasses}
               unoptimized
             />
             {!isContain && (
