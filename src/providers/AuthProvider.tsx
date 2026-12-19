@@ -57,8 +57,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    await authClient.signOut();
+    const { error } = await authClient.signOut();
     await refetch();
+    if (error) {
+      throw new Error(error.message || "We couldn't sign you out.");
+    }
   }, [refetch]);
 
   const value = useMemo<AuthContextValue>(

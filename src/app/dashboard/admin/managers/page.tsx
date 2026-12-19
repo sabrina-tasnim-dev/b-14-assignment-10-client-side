@@ -17,6 +17,7 @@ export default function AdminManagersPage() {
         description="Catering manager accounts with access to package and booking tools."
       />
       <DataPanel
+        isEmpty
         emptyIcon={ShieldCheckIcon}
         emptyTitle="No managers yet"
         emptyDescription="Manager accounts will appear here once the users API is connected."

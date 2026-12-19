@@ -208,7 +208,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <nav
               id="dashboard-mobile-nav"
               aria-label={`${ROLE_LABELS[role]} dashboard`}
-              className="border-b border-brand-forest/15 bg-brand-cream px-3 py-3 lg:hidden"
+              className="sticky top-16 z-40 border-b border-brand-forest/15 bg-brand-cream px-3 py-3 lg:hidden"
             >
               <ul className="space-y-1">
                 {navItems.map((item) => {

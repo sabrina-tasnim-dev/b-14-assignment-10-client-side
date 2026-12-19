@@ -112,9 +112,11 @@ export function PackagesView({
   }
 
   const items = packages ?? [];
+  const defaultKey = serializePackagesQuery({ ...DEFAULT_FILTERS, page: 1 });
+  const hasActiveQuery =
+    serializePackagesQuery({ ...query, page: 1 }) !== defaultKey;
   const hasActiveFilters =
-    serializePackagesQuery({ ...draft, page: 1 }) !==
-    serializePackagesQuery({ ...DEFAULT_FILTERS, page: 1 });
+    serializePackagesQuery({ ...draft, page: 1 }) !== defaultKey;
 
   return (
     <>
@@ -148,7 +150,7 @@ export function PackagesView({
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-heading text-lg font-semibold text-brand-charcoal">
-              {hasActiveFilters ? "Filtered results" : "All packages"}
+              {hasActiveQuery ? "Filtered results" : "All packages"}
             </h2>
             {pagination && !loading && !error && (
               <p className="text-sm text-muted-foreground" role="status">
@@ -182,17 +184,17 @@ export function PackagesView({
               <EmptyState
                 icon={UtensilsCrossedIcon}
                 title={
-                  hasActiveFilters
+                  hasActiveQuery
                     ? "No packages match your filters"
                     : "No packages yet"
                 }
                 description={
-                  hasActiveFilters
+                  hasActiveQuery
                     ? "Try adjusting your search, price range or category."
                     : "Packages will appear here as soon as they are available."
                 }
                 action={
-                  hasActiveFilters ? (
+                  hasActiveQuery ? (
                     <Button variant="outline" size="sm" onClick={handleReset}>
                       Clear filters
                     </Button>

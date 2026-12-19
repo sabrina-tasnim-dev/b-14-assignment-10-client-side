@@ -11,7 +11,8 @@ export default async function LoginPage({
   searchParams,
 }: PageProps<"/login">) {
   const params = await searchParams;
-  const redirect = typeof params.redirect === "string" ? params.redirect : null;
+  const redirect =
+    typeof params.redirectTo === "string" ? params.redirectTo : null;
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center bg-brand-cream px-4 py-12">

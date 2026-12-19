@@ -26,6 +26,7 @@ export function MenuCategoryCard({
 }: MenuCategoryCardProps) {
   const fit = category.imageFit ?? "contain";
   const isContain = fit === "contain";
+  const isLink = Boolean(category.href);
 
   const body = (
     <>
@@ -70,19 +71,22 @@ export function MenuCategoryCard({
             {category.description}
           </p>
         )}
-        <span className="mt-auto flex items-center gap-1.5 pt-3 text-sm font-semibold text-brand-orange">
-          Explore
-          <ArrowRightIcon
-            aria-hidden="true"
-            className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-          />
-        </span>
+        {isLink && (
+          <span className="mt-auto flex items-center gap-1.5 pt-3 text-sm font-semibold text-brand-orange">
+            Explore
+            <ArrowRightIcon
+              aria-hidden="true"
+              className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+            />
+          </span>
+        )}
       </div>
     </>
   );
 
-  const cardClasses =
-    "group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-brand-forest/10 outline-none transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-brand-orange/50 focus-visible:ring-3 focus-visible:ring-brand-orange/60";
+  const cardClasses = isLink
+    ? "group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-brand-forest/10 outline-none transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-brand-orange/50 focus-visible:ring-3 focus-visible:ring-brand-orange/60"
+    : "group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-brand-forest/10";
 
   return (
     <li className={cn("h-full", className)}>

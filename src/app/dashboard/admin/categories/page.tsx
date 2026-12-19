@@ -17,6 +17,7 @@ export default function AdminCategoriesPage() {
         description="Organize catering packages into clear categories."
       />
       <DataPanel
+        isEmpty
         emptyIcon={TagsIcon}
         emptyTitle="No categories yet"
         emptyDescription="Package categories will appear here once the category API is connected."

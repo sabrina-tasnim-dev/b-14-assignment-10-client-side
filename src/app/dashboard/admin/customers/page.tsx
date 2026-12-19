@@ -17,6 +17,7 @@ export default function AdminCustomersPage() {
         description="All customers registered with CaterPro."
       />
       <DataPanel
+        isEmpty
         emptyIcon={UsersIcon}
         emptyTitle="No customers yet"
         emptyDescription="Customer accounts will appear here once the users API is connected."
