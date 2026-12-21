@@ -28,6 +28,7 @@ export function Hero() {
           <p className="rounded-full border border-brand-forest/20 bg-brand-light/40 px-3 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase">
             Catering made simple
           </p>
+          
           <h1
             id="hero-heading"
             className="font-heading text-4xl leading-tight font-semibold tracking-tight text-brand-charcoal sm:text-5xl"

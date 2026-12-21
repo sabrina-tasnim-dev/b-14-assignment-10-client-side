@@ -1,3 +1,6 @@
+import { apiFetch } from "@/lib/api";
+import type { Category, Package } from "@/types";
+
 export const PACKAGE_SORT_VALUES = [
   "newest",
   "price_asc",
@@ -88,4 +91,55 @@ export function serializePackagesQuery(query: PackagesQuery): string {
 export function packagesQueryHref(query: PackagesQuery): string {
   const serialized = serializePackagesQuery(query);
   return serialized ? `/packages?${serialized}` : "/packages";
+}
+
+export type PackagePayload = {
+  name: string;
+  description: string;
+  categoryId: string;
+  pricePerPerson: number;
+  minimumGuests?: number;
+};
+
+export async function fetchPackages(): Promise<Package[]> {
+  const result = (await apiFetch("/api/packages")) as { data?: Package[] };
+  return result.data ?? [];
+}
+
+export async function fetchCategories(): Promise<Category[]> {
+  const result = (await apiFetch("/api/categories")) as { data?: Category[] };
+  return result.data ?? [];
+}
+
+export async function createPackage(payload: PackagePayload): Promise<Package> {
+  const result = (await apiFetch("/api/packages", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  })) as { data?: Package };
+
+  if (!result.data) {
+    throw new Error("The package could not be created.");
+  }
+
+  return result.data;
+}
+
+export async function updatePackage(
+  id: string,
+  payload: PackagePayload
+): Promise<Package> {
+  const result = (await apiFetch(`/api/packages/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  })) as { data?: Package };
+
+  if (!result.data) {
+    throw new Error("The package could not be updated.");
+  }
+
+  return result.data;
+}
+
+export async function deletePackage(id: string): Promise<void> {
+  await apiFetch(`/api/packages/${id}`, { method: "DELETE" });
 }

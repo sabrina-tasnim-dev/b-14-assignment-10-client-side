@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
 import { CalendarCheckIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -9,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Booking } from "@/types";
+import { apiFetch } from "@/lib/api";
 import { DataPanel } from "./DataPanel";
 import {
   BOOKING_STATUS_CLASSES,
@@ -51,22 +56,70 @@ type BookingsPanelProps = {
 
 export function BookingsPanel({
   scope,
-  bookings = [],
-  loading = false,
-  error = null,
+  bookings,
+  loading: externalLoading,
+  error: externalError,
   onRetry,
 }: BookingsPanelProps) {
+  const [fetchedBookings, setFetchedBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+ useEffect(() => {
+  if (bookings !== undefined) return;
+
+  let active = true;
+
+  const fetchBookings = async () => {
+    try {
+      setError(null);
+
+      const result = await apiFetch("/api/bookings") as {
+        data?: Booking[];
+      };
+
+      if (active) {
+        setFetchedBookings(result.data ?? []);
+      }
+    } catch (err) {
+      if (active) {
+        setError(
+          err instanceof Error ? err.message : "Failed to load bookings"
+        );
+      }
+    } finally {
+      if (active) {
+        setLoading(false);
+      }
+    }
+  };
+
+  void fetchBookings();
+
+  return () => {
+    active = false;
+  };
+}, [bookings]);
+
   const copy = COPY[scope];
   const showCustomer = scope !== "customer";
+
+  const displayedBookings = bookings ?? fetchedBookings;
+  const displayedLoading = externalLoading ?? (
+    bookings === undefined ? loading : false
+  );
+  const displayedError = externalError ?? (
+    bookings === undefined ? error : null
+  );
 
   return (
     <DataPanel
       title={copy.title}
-      loading={loading}
+      loading={displayedLoading}
       loadingLabel="Loading bookings"
-      error={error}
+      error={displayedError}
       onRetry={onRetry}
-      isEmpty={bookings.length === 0}
+      isEmpty={displayedBookings.length === 0}
       emptyIcon={CalendarCheckIcon}
       emptyTitle={copy.emptyTitle}
       emptyDescription={copy.emptyDescription}
@@ -83,7 +136,7 @@ export function BookingsPanel({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {bookings.map((booking) => (
+          {displayedBookings.map((booking) => (
             <TableRow key={booking.id}>
               <TableCell className="font-medium text-brand-charcoal">
                 {formatDate(booking.eventDate)}
@@ -97,7 +150,9 @@ export function BookingsPanel({
               <TableCell className="max-w-40 truncate">
                 {booking.location}
               </TableCell>
-              <TableCell className="text-right">{booking.guestCount}</TableCell>
+              <TableCell className="text-right">
+                {booking.guestCount}
+              </TableCell>
               <TableCell>
                 <Badge
                   variant="outline"

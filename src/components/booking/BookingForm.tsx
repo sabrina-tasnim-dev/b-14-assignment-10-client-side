@@ -1,5 +1,5 @@
 "use client";
-
+import { apiFetch } from "@/lib/api";
 import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
@@ -148,14 +148,17 @@ export function BookingForm({
       request.specialRequirements = requirements;
     }
 
-    if (!onSubmit) {
-      setStatus("notice");
-      return;
-    }
-
     setSubmitting(true);
     try {
-      await onSubmit(request);
+      if (onSubmit) {
+        await onSubmit(request);
+      } else {
+        await apiFetch("/api/bookings", {
+          method: "POST",
+          body: JSON.stringify(request),
+        });
+      }
+
       setStatus("sent");
       setValues(initialValues);
       setErrors({});
