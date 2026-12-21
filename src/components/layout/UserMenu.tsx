@@ -15,6 +15,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -83,34 +84,36 @@ export function UserMenu({ user, className }: UserMenuProps) {
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-56">
-          <DropdownMenuLabel className="text-brand-charcoal">
-            <span className="block truncate text-sm font-medium">
-              {user.name || "Your account"}
-            </span>
-            <span className="block truncate text-xs font-normal text-brand-forest">
-              {user.email}
-            </span>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {dashboardHref && (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="text-brand-charcoal">
+              <span className="block truncate text-sm font-medium">
+                {user.name || "Your account"}
+              </span>
+              <span className="block truncate text-xs font-normal text-brand-forest">
+                {user.email}
+              </span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {dashboardHref && (
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onClick={() => router.push(dashboardHref)}
+              >
+                <LayoutDashboardIcon aria-hidden="true" />
+                Dashboard
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
+              variant="destructive"
               className="cursor-pointer"
-              onClick={() => router.push(dashboardHref)}
+              closeOnClick={false}
+              disabled={signingOut}
+              onClick={handleSignOut}
             >
-              <LayoutDashboardIcon aria-hidden="true" />
-              Dashboard
+              <LogOutIcon aria-hidden="true" />
+              {signingOut ? "Signing out..." : "Sign out"}
             </DropdownMenuItem>
-          )}
-          <DropdownMenuItem
-            variant="destructive"
-            className="cursor-pointer"
-            closeOnClick={false}
-            disabled={signingOut}
-            onClick={handleSignOut}
-          >
-            <LogOutIcon aria-hidden="true" />
-            {signingOut ? "Signing out..." : "Sign out"}
-          </DropdownMenuItem>
+          </DropdownMenuGroup>
           {signOutError && (
             <p role="alert" className="px-1.5 py-2 text-xs text-destructive">
               {signOutError}

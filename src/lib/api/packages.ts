@@ -1,5 +1,7 @@
 import { apiFetch } from "@/lib/api";
-import type { Category, Package } from "@/types";
+import type { Package } from "@/types";
+
+export { fetchCategories } from "./categories";
 
 export const PACKAGE_SORT_VALUES = [
   "newest",
@@ -103,11 +105,6 @@ export type PackagePayload = {
 
 export async function fetchPackages(): Promise<Package[]> {
   const result = (await apiFetch("/api/packages")) as { data?: Package[] };
-  return result.data ?? [];
-}
-
-export async function fetchCategories(): Promise<Category[]> {
-  const result = (await apiFetch("/api/categories")) as { data?: Category[] };
   return result.data ?? [];
 }
 

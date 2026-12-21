@@ -4,11 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2Icon, LogInIcon, UserPlusIcon } from "lucide-react";
+import {
+  BriefcaseBusinessIcon,
+  CheckCircle2Icon,
+  EyeIcon,
+  EyeOffIcon,
+  LoaderCircleIcon,
+  LogInIcon,
+  UserIcon,
+  UserPlusIcon,
+} from "lucide-react";
+import { cn } from "cn";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { FieldError } from "@/components/forms/FieldError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  DuplicateManagerApplicationError,
+  submitManagerApplication,
+} from "@/lib/api/managerApplications";
 import { authClient } from "@/lib/auth/client";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
 import { resolvePostAuthPath, roleFromUser } from "@/lib/auth/session";
@@ -26,6 +40,14 @@ const initialValues: RegisterFormValues = {
   confirmPassword: "",
 };
 
+type RegisterAccountType = "customer" | "manager";
+
+type ManagerApplicationState =
+  | { phase: "submitting" }
+  | { phase: "success"; message: string }
+  | { phase: "duplicate"; message: string }
+  | { phase: "error"; message: string };
+
 export function RegisterForm() {
   const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -33,10 +55,18 @@ export function RegisterForm() {
   const hasRedirectedRef = useRef(false);
 
   const [values, setValues] = useState<RegisterFormValues>(initialValues);
+  const [accountType, setAccountType] =
+    useState<RegisterAccountType>("customer");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<AuthFormErrors<RegisterFormValues>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [accountCreated, setAccountCreated] = useState(false);
+  const [createdAsManager, setCreatedAsManager] = useState(false);
+  const [postAuthPath, setPostAuthPath] = useState<string | null>(null);
+  const [managerApplication, setManagerApplication] =
+    useState<ManagerApplicationState | null>(null);
 
   useEffect(() => {
     if (isLoading || !isAuthenticated || hasRedirectedRef.current) return;
@@ -93,9 +123,41 @@ export function RegisterForm() {
         return;
       }
 
-      if (data?.token) {
+      const signedInPath = data?.token
+        ? resolvePostAuthPath(null, roleFromUser(data.user))
+        : null;
+
+      if (accountType === "manager") {
         hasRedirectedRef.current = true;
-        router.replace(resolvePostAuthPath(null, roleFromUser(data.user)));
+        setCreatedAsManager(true);
+        setPostAuthPath(signedInPath);
+        setAccountCreated(true);
+        setManagerApplication({ phase: "submitting" });
+
+        try {
+          const message = await submitManagerApplication();
+          setManagerApplication({ phase: "success", message });
+        } catch (applicationError) {
+          const message =
+            applicationError instanceof Error && applicationError.message
+              ? applicationError.message
+              : "We couldn't submit your manager application right now.";
+
+          setManagerApplication({
+            phase:
+              applicationError instanceof DuplicateManagerApplicationError
+                ? "duplicate"
+                : "error",
+            message,
+          });
+        }
+
+        return;
+      }
+
+      if (signedInPath) {
+        hasRedirectedRef.current = true;
+        router.replace(signedInPath);
         return;
       }
 
@@ -128,23 +190,65 @@ export function RegisterForm() {
       >
         <div
           role="status"
+          aria-busy={
+            createdAsManager && managerApplication?.phase === "submitting"
+          }
           className="flex flex-col gap-4 rounded-lg border border-brand-forest/20 bg-brand-light/40 px-4 py-4"
         >
           <p className="flex items-start gap-2 text-sm text-brand-forest">
-            <CheckCircle2Icon
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0"
-            />
-            You can now sign in with your email and password to start using
-            CaterPro.
+            {createdAsManager && managerApplication?.phase !== "success" ? (
+              <LoaderCircleIcon
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 animate-spin"
+              />
+            ) : (
+              <CheckCircle2Icon
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0"
+              />
+            )}
+            {createdAsManager
+              ? managerApplication?.phase === "success"
+                ? "Your account is active as a Customer. A CaterPro administrator must approve your manager application before your role changes."
+                : "Your CaterPro account has been created."
+              : "You can now sign in with your email and password to start using CaterPro."}
           </p>
+          {createdAsManager && managerApplication?.phase === "submitting" && (
+            <p className="text-xs text-muted-foreground">
+              Submitting your manager application…
+            </p>
+          )}
+          {createdAsManager && managerApplication?.phase === "success" && (
+            <p className="text-xs text-muted-foreground">
+              {managerApplication.message} — your application is pending
+              review.
+            </p>
+          )}
+          {createdAsManager && managerApplication?.phase === "duplicate" && (
+            <p className="text-xs text-muted-foreground">
+              {managerApplication.message}. A CaterPro administrator will
+              review your existing application.
+            </p>
+          )}
+          {createdAsManager && managerApplication?.phase === "error" && (
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              We couldn&apos;t submit your manager application:{" "}
+              {managerApplication.message}. Sign in with your new account and
+              apply again — your registration is already complete, so you
+              don&apos;t need to create another account.
+            </p>
+          )}
           <Button
             type="button"
             size="lg"
             className="w-full"
-            onClick={() => router.replace("/login")}
+            disabled={submitting}
+            onClick={() => router.replace(postAuthPath ?? "/login")}
           >
-            Continue to login
+            {postAuthPath ? "Go to dashboard" : "Continue to login"}
             <LogInIcon />
           </Button>
         </div>
@@ -175,6 +279,68 @@ export function RegisterForm() {
         onSubmit={handleSubmit}
         className="flex flex-col gap-4"
       >
+        <div className="flex flex-col gap-1.5">
+          <p
+            id="register-account-type-label"
+            className="text-sm font-medium text-brand-charcoal"
+          >
+            Register as{" "}
+            <span aria-hidden="true" className="text-brand-orange">
+              *
+            </span>
+          </p>
+          <div
+            role="group"
+            aria-labelledby="register-account-type-label"
+            aria-describedby={
+              accountType === "manager" ? "register-account-type-hint" : undefined
+            }
+            className="grid grid-cols-2 gap-2"
+          >
+            <button
+              type="button"
+              onClick={() => setAccountType("customer")}
+              aria-pressed={accountType === "customer"}
+              className={cn(
+                "flex flex-col items-center gap-1.5 rounded-lg border px-3 py-2.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                accountType === "customer"
+                  ? "border-brand-forest bg-brand-forest text-white"
+                  : "border-brand-forest/20 bg-white text-brand-charcoal hover:bg-brand-light/50"
+              )}
+            >
+              <UserIcon aria-hidden="true" className="size-4" />
+              <span className="text-xs font-medium sm:text-sm">
+                Register as Customer
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAccountType("manager")}
+              aria-pressed={accountType === "manager"}
+              className={cn(
+                "flex flex-col items-center gap-1.5 rounded-lg border px-3 py-2.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                accountType === "manager"
+                  ? "border-brand-forest bg-brand-forest text-white"
+                  : "border-brand-forest/20 bg-white text-brand-charcoal hover:bg-brand-light/50"
+              )}
+            >
+              <BriefcaseBusinessIcon aria-hidden="true" className="size-4" />
+              <span className="text-xs font-medium sm:text-sm">
+                Apply as Manager
+              </span>
+            </button>
+          </div>
+          {accountType === "manager" && (
+            <p
+              id="register-account-type-hint"
+              className="text-xs text-muted-foreground"
+            >
+              You&apos;ll create a Customer account. A CaterPro administrator
+              approves manager access.
+            </p>
+          )}
+        </div>
+
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="register-name"
@@ -237,20 +403,36 @@ export function RegisterForm() {
               *
             </span>
           </label>
-          <Input
-            id="register-password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
-            value={values.password}
-            onChange={handleChange("password")}
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={
-              errors.password ? "register-password-error" : undefined
-            }
-          />
+          <div className="relative">
+            <Input
+              id="register-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+              value={values.password}
+              onChange={handleChange("password")}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password ? "register-password-error" : undefined
+              }
+              className="pr-10"
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((visible) => !visible)}
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground transition-colors hover:text-brand-charcoal"
+            >
+              {showPassword ? (
+                <EyeOffIcon aria-hidden="true" className="size-4" />
+              ) : (
+                <EyeIcon aria-hidden="true" className="size-4" />
+              )}
+            </button>
+          </div>
           <FieldError id="register-password-error" message={errors.password} />
         </div>
 
@@ -264,22 +446,42 @@ export function RegisterForm() {
               *
             </span>
           </label>
-          <Input
-            id="register-confirm-password"
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            required
-            placeholder="Re-enter your password"
-            value={values.confirmPassword}
-            onChange={handleChange("confirmPassword")}
-            aria-invalid={Boolean(errors.confirmPassword)}
-            aria-describedby={
-              errors.confirmPassword
-                ? "register-confirm-password-error"
-                : undefined
-            }
-          />
+          <div className="relative">
+            <Input
+              id="register-confirm-password"
+              name="confirmPassword"
+              type={showConfirmPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              placeholder="Re-enter your password"
+              value={values.confirmPassword}
+              onChange={handleChange("confirmPassword")}
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={
+                errors.confirmPassword
+                  ? "register-confirm-password-error"
+                  : undefined
+              }
+              className="pr-10"
+            />
+            <button
+              type="button"
+              aria-label={
+                showConfirmPassword
+                  ? "Hide confirm password"
+                  : "Show confirm password"
+              }
+              aria-pressed={showConfirmPassword}
+              onClick={() => setShowConfirmPassword((visible) => !visible)}
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground transition-colors hover:text-brand-charcoal"
+            >
+              {showConfirmPassword ? (
+                <EyeOffIcon aria-hidden="true" className="size-4" />
+              ) : (
+                <EyeIcon aria-hidden="true" className="size-4" />
+              )}
+            </button>
+          </div>
           <FieldError
             id="register-confirm-password-error"
             message={errors.confirmPassword}
@@ -301,7 +503,11 @@ export function RegisterForm() {
           disabled={submitting}
           className="w-full bg-brand-forest text-white hover:bg-brand-forest/85"
         >
-          {submitting ? "Creating account..." : "Create account"}
+          {submitting
+            ? "Creating account..."
+            : accountType === "manager"
+              ? "Apply as Manager"
+              : "Create account"}
           <UserPlusIcon />
         </Button>
 
