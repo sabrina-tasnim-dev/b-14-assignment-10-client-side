@@ -42,7 +42,7 @@ type PackageFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   pkg?: Package | null;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 };
 
 const emptyValues: FormValues = {
@@ -209,7 +209,9 @@ export function PackageFormDialog({
         await createPackage(payload);
       }
       onOpenChange(false);
-      onSaved();
+      onSaved(
+        `“${values.name.trim()}” was ${pkg ? "updated" : "created"} successfully.`
+      );
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Failed to save the package."

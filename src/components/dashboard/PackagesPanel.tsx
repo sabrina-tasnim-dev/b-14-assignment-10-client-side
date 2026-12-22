@@ -26,6 +26,7 @@ import {
   fetchPackages,
 } from "@/lib/api/packages";
 import { useAuth } from "@/providers/AuthProvider";
+import { Toast, type ToastState } from "@/components/shared/Toast";
 import { DataPanel } from "./DataPanel";
 import { PackageFormDialog } from "./PackageFormDialog";
 
@@ -72,6 +73,7 @@ export function PackagesPanel({
   const [deleteName, setDeleteName] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState>(null);
 
   const { user, isLoading: authLoading } = useAuth();
 
@@ -81,6 +83,8 @@ export function PackagesPanel({
   const refetch = useCallback(() => {
     setReloadKey((key) => key + 1);
   }, []);
+
+  const dismissToast = useCallback(() => setToast(null), []);
 
   useEffect(() => {
     if (!shouldFetch) return;
@@ -146,6 +150,11 @@ export function PackagesPanel({
     setFormOpen(true);
   }
 
+  function handleSaved(message: string) {
+    refetch();
+    setToast({ kind: "success", message });
+  }
+
   function handleDeleteOpenChange(open: boolean) {
     if (open || deleting) return;
     setDeleteTarget(null);
@@ -161,6 +170,10 @@ export function PackagesPanel({
     try {
       await deletePackage(deleteTarget.id);
       setDeleteTarget(null);
+      setToast({
+        kind: "success",
+        message: `“${deleteTarget.name}” was deleted.`,
+      });
       refetch();
     } catch (err) {
       setDeleteError(
@@ -266,7 +279,7 @@ export function PackagesPanel({
           open={formOpen}
           onOpenChange={setFormOpen}
           pkg={editing}
-          onSaved={refetch}
+          onSaved={handleSaved}
         />
       )}
 
@@ -307,6 +320,8 @@ export function PackagesPanel({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Toast toast={toast} onDismiss={dismissToast} />
     </>
   );
 }

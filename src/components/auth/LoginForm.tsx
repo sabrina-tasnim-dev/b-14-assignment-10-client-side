@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogInIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, LogInIcon } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { FieldError } from "@/components/forms/FieldError";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
   const hasRedirectedRef = useRef(false);
 
   const [values, setValues] = useState<LoginFormValues>(initialValues);
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<AuthFormErrors<LoginFormValues>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -161,20 +162,36 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
               *
             </span>
           </label>
-          <Input
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            placeholder="Your password"
-            value={values.password}
-            onChange={handleChange("password")}
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={
-              errors.password ? "login-password-error" : undefined
-            }
-          />
+          <div className="relative">
+            <Input
+              id="login-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              placeholder="Your password"
+              value={values.password}
+              onChange={handleChange("password")}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password ? "login-password-error" : undefined
+              }
+              className="pr-10"
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((visible) => !visible)}
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground transition-colors hover:text-brand-charcoal"
+            >
+              {showPassword ? (
+                <EyeOffIcon aria-hidden="true" className="size-4" />
+              ) : (
+                <EyeIcon aria-hidden="true" className="size-4" />
+              )}
+            </button>
+          </div>
           <FieldError id="login-password-error" message={errors.password} />
         </div>
 

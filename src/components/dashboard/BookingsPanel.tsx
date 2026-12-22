@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CalendarCheckIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,13 +13,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Booking } from "@/types";
-import { apiFetch } from "@/lib/api";
+import { fetchBookings } from "@/lib/api/bookings";
 import { DataPanel } from "./DataPanel";
-import {
-  BOOKING_STATUS_CLASSES,
-  formatDate,
-  formatStatus,
-} from "./format";
+import { BookingStatusActions } from "./BookingStatusActions";
+import { BOOKING_STATUS_CLASSES, formatDate, formatBookingStatus } from "./format";
 
 export type BookingsScope = "customer" | "manager" | "admin";
 
@@ -37,7 +34,7 @@ const COPY: Record<
     title: "Bookings",
     emptyTitle: "No bookings to review",
     emptyDescription:
-      "Incoming booking requests from customers will appear here.",
+      "Incoming booking requests from your catering packages will appear here.",
   },
   admin: {
     title: "All bookings",
@@ -64,53 +61,52 @@ export function BookingsPanel({
   const [fetchedBookings, setFetchedBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
- useEffect(() => {
-  if (bookings !== undefined) return;
+  const refetch = useCallback(() => {
+    setReloadKey((key) => key + 1);
+  }, []);
 
-  let active = true;
+  useEffect(() => {
+    if (bookings !== undefined) return;
 
-  const fetchBookings = async () => {
-    try {
-      setError(null);
+    let active = true;
 
-      const result = await apiFetch("/api/bookings") as {
-        data?: Booking[];
-      };
+    fetchBookings()
+      .then((list) => {
+        if (active) {
+          setFetchedBookings(list);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load bookings"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
 
-      if (active) {
-        setFetchedBookings(result.data ?? []);
-      }
-    } catch (err) {
-      if (active) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load bookings"
-        );
-      }
-    } finally {
-      if (active) {
-        setLoading(false);
-      }
-    }
-  };
-
-  void fetchBookings();
-
-  return () => {
-    active = false;
-  };
-}, [bookings]);
+    return () => {
+      active = false;
+    };
+  }, [bookings, reloadKey]);
 
   const copy = COPY[scope];
   const showCustomer = scope !== "customer";
+  const canManage = scope === "manager";
 
   const displayedBookings = bookings ?? fetchedBookings;
-  const displayedLoading = externalLoading ?? (
-    bookings === undefined ? loading : false
-  );
-  const displayedError = externalError ?? (
-    bookings === undefined ? error : null
-  );
+  const displayedLoading =
+    externalLoading ?? (bookings === undefined ? loading : false);
+  const displayedError =
+    externalError ?? (bookings === undefined ? error : null);
+  const handleRetry = onRetry ?? (bookings === undefined ? refetch : undefined);
 
   return (
     <DataPanel
@@ -118,7 +114,7 @@ export function BookingsPanel({
       loading={displayedLoading}
       loadingLabel="Loading bookings"
       error={displayedError}
-      onRetry={onRetry}
+      onRetry={handleRetry}
       isEmpty={displayedBookings.length === 0}
       emptyIcon={CalendarCheckIcon}
       emptyTitle={copy.emptyTitle}
@@ -133,6 +129,7 @@ export function BookingsPanel({
             <TableHead>Location</TableHead>
             <TableHead className="text-right">Guests</TableHead>
             <TableHead>Status</TableHead>
+            {canManage && <TableHead className="text-right">Actions</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -158,9 +155,14 @@ export function BookingsPanel({
                   variant="outline"
                   className={BOOKING_STATUS_CLASSES[booking.status]}
                 >
-                  {formatStatus(booking.status)}
+                  {formatBookingStatus(booking.status)}
                 </Badge>
               </TableCell>
+              {canManage && (
+                <TableCell className="text-right">
+                  <BookingStatusActions booking={booking} onUpdated={refetch} />
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>

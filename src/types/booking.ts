@@ -6,7 +6,9 @@ export type BookingStatus =
   | "confirmed"
   | "rejected"
   | "cancelled"
-  | "completed";
+  | "completed"
+  | "preparation"
+  | "in_progress";
 
 export type Booking = {
   id: string;

@@ -2,7 +2,11 @@ import { CalendarDaysIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Booking } from "@/types";
 import { DataPanel } from "./DataPanel";
-import { BOOKING_STATUS_CLASSES, formatDate, formatStatus } from "./format";
+import {
+  BOOKING_STATUS_CLASSES,
+  formatBookingStatus,
+  formatDate,
+} from "./format";
 
 type EventsPanelProps = {
   events?: Booking[];
@@ -44,7 +48,7 @@ export function EventsPanel({
                 variant="outline"
                 className={BOOKING_STATUS_CLASSES[event.status]}
               >
-                {formatStatus(event.status)}
+                {formatBookingStatus(event.status)}
               </Badge>
             </div>
             <p className="mt-2 text-sm font-semibold text-brand-charcoal">

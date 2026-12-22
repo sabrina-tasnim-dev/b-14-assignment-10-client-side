@@ -1,15 +1,25 @@
 import { apiFetch } from "@/lib/api";
 import type { ApiResponse } from "@/types/api";
 
+export type ManagerApplicationStatus = "pending" | "approved" | "rejected";
+
 export type ManagerApplication = {
   id: string;
   applicantId: string;
   applicantName: string;
   applicantEmail: string;
   message?: string;
-  status: "pending" | "approved" | "rejected";
+  status: ManagerApplicationStatus;
   createdAt: string;
   updatedAt: string;
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+};
+
+export type ManagerApplicationReview = {
+  status: Exclude<ManagerApplicationStatus, "pending">;
+  reviewNote?: string;
 };
 
 const DUPLICATE_APPLICATION_MESSAGE =
@@ -40,4 +50,44 @@ export async function submitManagerApplication(): Promise<string> {
 
     throw error;
   }
+}
+
+export async function fetchManagerApplications(
+  status?: ManagerApplicationStatus
+): Promise<ManagerApplication[]> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  const result = (await apiFetch(
+    `/api/manager-applications${query}`
+  )) as { data?: ManagerApplication[] };
+
+  return result.data ?? [];
+}
+
+export async function fetchManagerApplication(
+  id: string
+): Promise<ManagerApplication> {
+  const result = (await apiFetch(
+    `/api/manager-applications/${encodeURIComponent(id)}`
+  )) as { data?: ManagerApplication };
+
+  if (!result.data) {
+    throw new Error("Manager application not found");
+  }
+
+  return result.data;
+}
+
+export async function reviewManagerApplication(
+  id: string,
+  review: ManagerApplicationReview
+): Promise<string> {
+  const result = (await apiFetch(
+    `/api/manager-applications/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(review),
+    }
+  )) as { message?: string };
+
+  return result.message ?? "Manager application updated";
 }

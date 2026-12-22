@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from "react";
 import {
   CalendarDaysIcon,
+  ClipboardCheckIcon,
   ClipboardListIcon,
   CreditCardIcon,
   LayoutDashboardIcon,
@@ -128,6 +129,12 @@ const ADMIN_NAV: DashboardNavItem[] = [
     href: "/dashboard/admin/managers",
     description: "Catering manager accounts and access.",
     icon: ShieldCheckIcon,
+  },
+  {
+    label: "Applications",
+    href: "/dashboard/admin/manager-applications",
+    description: "Manager access applications for review.",
+    icon: ClipboardCheckIcon,
   },
   {
     label: "Packages",
