@@ -5,6 +5,7 @@ export type CategoryPayload = {
   name: string;
   slug?: string;
   description?: string;
+  image?: string;
 };
 
 export async function fetchCategories(): Promise<Category[]> {

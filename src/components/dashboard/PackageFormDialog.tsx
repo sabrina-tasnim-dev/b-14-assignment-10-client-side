@@ -1,5 +1,7 @@
+
 "use client";
 
+import { uploadImage } from "@/lib/api/upload";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ import {
   type PackagePayload,
 } from "@/lib/api/packages";
 import type { Category, Package } from "@/types";
+import Image from "next/image";
 
 type FormValues = {
   name: string;
@@ -59,7 +62,8 @@ function toFormValues(pkg: Package): FormValues {
     description: pkg.description,
     categoryId: pkg.categoryId,
     pricePerPerson: String(pkg.pricePerPerson),
-    minimumGuests: pkg.minimumGuests !== undefined ? String(pkg.minimumGuests) : "",
+    minimumGuests:
+      pkg.minimumGuests !== undefined ? String(pkg.minimumGuests) : "",
   };
 }
 
@@ -86,15 +90,26 @@ function validate(values: FormValues): FormErrors {
     errors.pricePerPerson = "Price must be a number greater than 0.";
   }
 
-  if (minimumGuests && (!/^\d+$/.test(minimumGuests) || Number(minimumGuests) < 1)) {
-    errors.minimumGuests = "Minimum guests must be a whole number of at least 1.";
+  if (
+    minimumGuests &&
+    (!/^\d+$/.test(minimumGuests) || Number(minimumGuests) < 1)
+  ) {
+    errors.minimumGuests =
+      "Minimum guests must be a whole number of at least 1.";
   }
 
   return errors;
 }
 
-function FieldError({ id, message }: { id: string; message?: string }) {
+function FieldError({
+  id,
+  message,
+}: {
+  id: string;
+  message?: string;
+}) {
   if (!message) return null;
+
   return (
     <p id={id} role="alert" className="text-xs text-destructive">
       {message}
@@ -109,7 +124,9 @@ export function PackageFormDialog({
   onSaved,
 }: PackageFormDialogProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [values, setValues] = useState<FormValues>(() =>
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const [values, setValues] = useState<FormValues>(
     pkg ? toFormValues(pkg) : emptyValues
   );
   const [errors, setErrors] = useState<FormErrors>({});
@@ -120,6 +137,10 @@ export function PackageFormDialog({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState(pkg?.image ?? "");
+
+  // Load categories
   useEffect(() => {
     let active = true;
 
@@ -128,6 +149,7 @@ export function PackageFormDialog({
         if (active) {
           setCategories(list);
           setCategoriesLoading(false);
+          setCategoriesError(null);
         }
       })
       .catch((err: unknown) => {
@@ -144,6 +166,30 @@ export function PackageFormDialog({
     };
   }, [categoriesReload]);
 
+  // Reset form when opening or changing package
+  // useEffect(() => {
+  //   if (!open) return;
+
+  //   setValues(pkg ? toFormValues(pkg) : emptyValues);
+  //   setErrors({});
+  //   setSubmitError(null);
+  //   setSelectedImage(null);
+  //   setImagePreview(pkg?.image ?? "");
+
+  //   if (imageInputRef.current) {
+  //     imageInputRef.current.value = "";
+  //   }
+  // }, [open, pkg?.id, pkg?.image]);
+
+  // Clean up temporary image previews
+  useEffect(() => {
+    if (!imagePreview.startsWith("blob:")) return;
+
+    return () => {
+      URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
   function retryCategories() {
     setCategoriesError(null);
     setCategoriesLoading(true);
@@ -151,12 +197,11 @@ export function PackageFormDialog({
   }
 
   function handleChange(field: keyof FormValues) {
-    return (
-      event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
+    return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const next = { ...values, [field]: event.target.value };
       setValues(next);
       setSubmitError(null);
+
       if (Object.keys(errors).length > 0) {
         setErrors(validate(next));
       }
@@ -167,10 +212,57 @@ export function PackageFormDialog({
     const next = { ...values, categoryId: value ?? "" };
     setValues(next);
     setSubmitError(null);
+
     if (Object.keys(errors).length > 0) {
       setErrors(validate(next));
     }
   }
+
+  function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setSubmitError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setSubmitError("Only JPG, PNG and WEBP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
+    setSubmitError(null);
+  }
+
+  function handleRemoveImage() {
+    setSelectedImage(null);
+    setImagePreview("");
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+  }
+
+  function handleDialogChange(nextOpen: boolean) {
+  if (nextOpen) {
+    setValues(pkg ? toFormValues(pkg) : emptyValues);
+    setErrors({});
+    setSubmitError(null);
+    setSelectedImage(null);
+    setImagePreview(pkg?.image ?? "");
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+  }
+
+  onOpenChange(nextOpen);
+}
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -187,14 +279,16 @@ export function PackageFormDialog({
       return;
     }
 
-    const payload: PackagePayload = {
+    const payload: PackagePayload & { image?: string } = {
       name: values.name.trim(),
       description: values.description.trim(),
       categoryId: values.categoryId,
       pricePerPerson: Number(values.pricePerPerson.trim()),
+      image: "",
     };
 
     const minimumGuests = values.minimumGuests.trim();
+
     if (minimumGuests) {
       payload.minimumGuests = Number(minimumGuests);
     }
@@ -203,12 +297,22 @@ export function PackageFormDialog({
     setSubmitError(null);
 
     try {
+      // Upload new image to ImageBB if selected
+      if (selectedImage) {
+        payload.image = await uploadImage(selectedImage);
+      } else {
+        // Preserve existing image or clear it if removed
+        payload.image = imagePreview;
+      }
+
       if (pkg) {
         await updatePackage(pkg.id, payload);
       } else {
         await createPackage(payload);
       }
+
       onOpenChange(false);
+
       onSaved(
         `“${values.name.trim()}” was ${pkg ? "updated" : "created"} successfully.`
       );
@@ -232,8 +336,8 @@ export function PackageFormDialog({
   const categoryIdInvalid = Boolean(errors.categoryId);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+<Dialog open={open} onOpenChange={handleDialogChange}>
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{pkg ? "Edit package" : "New package"}</DialogTitle>
           <DialogDescription>
@@ -313,6 +417,7 @@ export function PackageFormDialog({
                 *
               </span>
             </label>
+
             <Select
               value={values.categoryId || null}
               onValueChange={handleCategoryChange}
@@ -329,6 +434,7 @@ export function PackageFormDialog({
               >
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
+
               <SelectContent>
                 {categories.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
@@ -337,11 +443,13 @@ export function PackageFormDialog({
                 ))}
               </SelectContent>
             </Select>
+
             {categoriesLoading && (
               <p className="text-xs text-muted-foreground">
                 Loading categories…
               </p>
             )}
+
             {categoriesError && (
               <p className="text-xs text-destructive">
                 {categoriesError}{" "}
@@ -354,6 +462,7 @@ export function PackageFormDialog({
                 </button>
               </p>
             )}
+
             <FieldError
               id="package-category-error"
               message={errors.categoryId}
@@ -371,6 +480,7 @@ export function PackageFormDialog({
                   *
                 </span>
               </label>
+
               <Input
                 id="package-price"
                 name="pricePerPerson"
@@ -387,6 +497,7 @@ export function PackageFormDialog({
                   errors.pricePerPerson ? "package-price-error" : undefined
                 }
               />
+
               <FieldError
                 id="package-price-error"
                 message={errors.pricePerPerson}
@@ -403,6 +514,7 @@ export function PackageFormDialog({
                   (optional)
                 </span>
               </label>
+
               <Input
                 id="package-minimum-guests"
                 name="minimumGuests"
@@ -420,11 +532,62 @@ export function PackageFormDialog({
                     : undefined
                 }
               />
+
               <FieldError
                 id="package-minimum-guests-error"
                 message={errors.minimumGuests}
               />
             </div>
+          </div>
+
+          {/* Package Image Upload */}
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="package-image"
+              className="text-sm font-medium text-brand-charcoal"
+            >
+              Package Image{" "}
+              <span className="text-xs font-normal text-muted-foreground">
+                (Optional)
+              </span>
+            </label>
+
+            <Input
+              ref={imageInputRef}
+              id="package-image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              disabled={submitting}
+            />
+
+            <p className="text-xs text-muted-foreground">
+              JPG, PNG or WEBP. Maximum file size: 5 MB.
+            </p>
+
+            {imagePreview && (
+              <div className="relative overflow-hidden rounded-lg border">
+                <Image
+                  src={imagePreview}
+                  alt="Package image preview"
+                  width={800}
+                  height={400}
+                  unoptimized
+                  className="h-44 w-full object-cover"
+                />
+
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="absolute right-2 top-2"
+                  onClick={handleRemoveImage}
+                  disabled={submitting}
+                >
+                  Remove image
+                </Button>
+              </div>
+            )}
           </div>
 
           {submitError && (
@@ -445,11 +608,20 @@ export function PackageFormDialog({
             >
               Cancel
             </Button>
+
             <Button
               type="submit"
-              disabled={submitting || categoriesLoading || Boolean(categoriesError)}
+              disabled={
+                submitting ||
+                categoriesLoading ||
+                Boolean(categoriesError)
+              }
             >
-              {submitting ? "Saving…" : pkg ? "Save changes" : "Create package"}
+              {submitting
+                ? "Saving…"
+                : pkg
+                  ? "Save changes"
+                  : "Create package"}
             </Button>
           </DialogFooter>
         </form>

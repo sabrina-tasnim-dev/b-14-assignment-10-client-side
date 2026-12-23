@@ -6,6 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EyeIcon, EyeOffIcon, LogInIcon } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
+import {
+  GoogleSignInButton,
+  OrDivider,
+} from "@/components/auth/GoogleSignInButton";
 import { FieldError } from "@/components/forms/FieldError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +28,17 @@ const initialValues: LoginFormValues = {
   email: "",
   password: "",
 };
+
+function googleCallbackPath(redirectTo: string | null | undefined): string {
+  const safeRedirect =
+    redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
+      ? redirectTo
+      : null;
+
+  return safeRedirect
+    ? `/login?redirectTo=${encodeURIComponent(safeRedirect)}`
+    : "/login";
+}
 
 export function LoginForm({ redirectTo }: LoginFormProps) {
   const router = useRouter();
@@ -219,6 +234,15 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           required.
         </p>
       </form>
+
+      <div className="mt-5 flex flex-col gap-3">
+        <OrDivider />
+        <GoogleSignInButton
+          callbackPath={googleCallbackPath(redirectTo)}
+          onError={setFormError}
+          disabled={submitting}
+        />
+      </div>
     </AuthCard>
   );
 }

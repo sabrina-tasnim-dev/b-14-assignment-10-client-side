@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +20,7 @@ import {
   updateCategory,
   type CategoryPayload,
 } from "@/lib/api/categories";
+import { uploadImage } from "@/lib/api/upload";
 import type { Category } from "@/types";
 
 type FormValues = {
@@ -86,12 +88,24 @@ export function CategoryFormDialog({
   onSaved,
 }: CategoryFormDialogProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<FormValues>(() =>
     category ? toFormValues(category) : emptyValues
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState(category?.image ?? "");
+
+  // Clean up temporary image previews
+  useEffect(() => {
+    if (!imagePreview.startsWith("blob:")) return;
+
+    return () => {
+      URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
 
   function handleChange(field: keyof FormValues) {
     return (
@@ -104,6 +118,36 @@ export function CategoryFormDialog({
         setErrors(validate(next));
       }
     };
+  }
+
+  function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setSubmitError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setSubmitError("Only JPG, PNG and WEBP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
+    setSubmitError(null);
+  }
+
+  function handleRemoveImage() {
+    setSelectedImage(null);
+    setImagePreview("");
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -126,6 +170,13 @@ export function CategoryFormDialog({
 
     try {
       const payload = buildPayload(values, Boolean(category));
+
+      if (selectedImage) {
+        payload.image = await uploadImage(selectedImage);
+      } else {
+        payload.image = imagePreview;
+      }
+
       const message = category
         ? await updateCategory(category.id, payload)
         : await createCategory(payload);
@@ -227,6 +278,55 @@ export function CategoryFormDialog({
               value={values.description}
               onChange={handleChange("description")}
             />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="category-image"
+              className="text-sm font-medium text-brand-charcoal"
+            >
+              Category Image{" "}
+              <span className="text-xs font-normal text-muted-foreground">
+                (optional)
+              </span>
+            </label>
+
+            <Input
+              ref={imageInputRef}
+              id="category-image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              disabled={submitting}
+            />
+
+            <p className="text-xs text-muted-foreground">
+              JPG, PNG or WEBP. Maximum file size: 5 MB.
+            </p>
+
+            {imagePreview && (
+              <div className="relative overflow-hidden rounded-lg border">
+                <Image
+                  src={imagePreview}
+                  alt="Category image preview"
+                  width={640}
+                  height={320}
+                  unoptimized
+                  className="h-40 w-full object-cover"
+                />
+
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="absolute right-2 top-2"
+                  onClick={handleRemoveImage}
+                  disabled={submitting}
+                >
+                  Remove image
+                </Button>
+              </div>
+            )}
           </div>
 
           {submitError && (

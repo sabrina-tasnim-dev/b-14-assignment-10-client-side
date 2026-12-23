@@ -20,6 +20,10 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
     "We couldn't create your account right now. Please try again.",
   FAILED_TO_CREATE_SESSION:
     "We couldn't start your session right now. Please try again.",
+  PROVIDER_NOT_FOUND:
+    "Google sign-in isn't available right now. Please sign in with your email and password instead.",
+  INVALID_CALLBACK_URL:
+    "Google sign-in couldn't return to CaterPro. Please try again or sign in with your email and password.",
 };
 
 type ErrorRecord = Record<string, unknown>;

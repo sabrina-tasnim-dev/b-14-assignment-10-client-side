@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { AuthCard } from "@/components/auth/AuthCard";
+import {
+  GoogleSignInButton,
+  OrDivider,
+} from "@/components/auth/GoogleSignInButton";
 import { FieldError } from "@/components/forms/FieldError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -516,6 +520,20 @@ export function RegisterForm() {
           required.
         </p>
       </form>
+
+      <div className="mt-5 flex flex-col gap-3">
+        <OrDivider />
+        <GoogleSignInButton
+          callbackPath="/register"
+          onError={setFormError}
+          disabled={submitting}
+        />
+        {accountType === "manager" && (
+          <p className="text-center text-xs text-muted-foreground">
+            Google sign-up always creates a Customer account.
+          </p>
+        )}
+      </div>
     </AuthCard>
   );
 }
