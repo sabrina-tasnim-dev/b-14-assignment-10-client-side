@@ -16,7 +16,13 @@ import type { Booking } from "@/types";
 import { fetchBookings } from "@/lib/api/bookings";
 import { DataPanel } from "./DataPanel";
 import { BookingStatusActions } from "./BookingStatusActions";
-import { BOOKING_STATUS_CLASSES, formatDate, formatBookingStatus } from "./format";
+import { BookingPayButton } from "./BookingPayButton";
+import {
+  BOOKING_PAYMENT_STATUS_CLASSES,
+  BOOKING_STATUS_CLASSES,
+  formatDate,
+  formatBookingStatus,
+} from "./format";
 
 export type BookingsScope = "customer" | "manager" | "admin";
 
@@ -100,6 +106,7 @@ export function BookingsPanel({
   const copy = COPY[scope];
   const showCustomer = scope !== "customer";
   const canManage = scope === "manager";
+  const showPayment = scope === "customer";
 
   const displayedBookings = bookings ?? fetchedBookings;
   const displayedLoading =
@@ -129,7 +136,10 @@ export function BookingsPanel({
             <TableHead>Location</TableHead>
             <TableHead className="text-right">Guests</TableHead>
             <TableHead>Status</TableHead>
-            {canManage && <TableHead className="text-right">Actions</TableHead>}
+            {showPayment && <TableHead>Payment</TableHead>}
+            {(canManage || showPayment) && (
+              <TableHead className="text-right">Actions</TableHead>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -158,9 +168,28 @@ export function BookingsPanel({
                   {formatBookingStatus(booking.status)}
                 </Badge>
               </TableCell>
+              {showPayment && (
+                <TableCell>
+                  <Badge
+                    variant="outline"
+                    className={
+                      booking.paymentStatus === "paid"
+                        ? BOOKING_PAYMENT_STATUS_CLASSES.paid
+                        : BOOKING_PAYMENT_STATUS_CLASSES.unpaid
+                    }
+                  >
+                    {booking.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                  </Badge>
+                </TableCell>
+              )}
               {canManage && (
                 <TableCell className="text-right">
                   <BookingStatusActions booking={booking} onUpdated={refetch} />
+                </TableCell>
+              )}
+              {showPayment && (
+                <TableCell className="text-right">
+                  <BookingPayButton booking={booking} />
                 </TableCell>
               )}
             </TableRow>

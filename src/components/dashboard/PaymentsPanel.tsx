@@ -1,3 +1,6 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
 import { CreditCardIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -9,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Payment } from "@/types";
+import { fetchPayments } from "@/lib/api/payments";
 import { DataPanel } from "./DataPanel";
 import { PAYMENT_STATUS_CLASSES, formatDate, formatStatus } from "./format";
 
@@ -47,21 +51,67 @@ type PaymentsPanelProps = {
 
 export function PaymentsPanel({
   scope,
-  payments = [],
-  loading = false,
-  error = null,
+  payments,
+  loading: externalLoading,
+  error: externalError,
   onRetry,
 }: PaymentsPanelProps) {
+  const [fetchedPayments, setFetchedPayments] = useState<Payment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refetch = useCallback(() => {
+    setReloadKey((key) => key + 1);
+  }, []);
+
+  useEffect(() => {
+    if (payments !== undefined) return;
+
+    let active = true;
+
+    fetchPayments()
+      .then((list) => {
+        if (active) {
+          setFetchedPayments(list);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load payments"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [payments, reloadKey]);
+
   const copy = COPY[scope];
+
+  const displayedPayments = payments ?? fetchedPayments;
+  const displayedLoading =
+    externalLoading ?? (payments === undefined ? loading : false);
+  const displayedError =
+    externalError ?? (payments === undefined ? error : null);
+  const handleRetry = onRetry ?? (payments === undefined ? refetch : undefined);
 
   return (
     <DataPanel
       title={copy.title}
-      loading={loading}
+      loading={displayedLoading}
       loadingLabel="Loading payments"
-      error={error}
-      onRetry={onRetry}
-      isEmpty={payments.length === 0}
+      error={displayedError}
+      onRetry={handleRetry}
+      isEmpty={displayedPayments.length === 0}
       emptyIcon={CreditCardIcon}
       emptyTitle={copy.emptyTitle}
       emptyDescription={copy.emptyDescription}
@@ -77,7 +127,7 @@ export function PaymentsPanel({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {payments.map((payment) => (
+          {displayedPayments.map((payment) => (
             <TableRow key={payment.id}>
               <TableCell className="font-medium text-brand-charcoal">
                 {formatDate(payment.createdAt)}

@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useState,
   type ReactNode,
 } from "react";
 import { authClient } from "@/lib/auth/client";
@@ -51,6 +52,17 @@ function toSessionUser(user: unknown): SessionUser | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data, isPending, error, refetch } = authClient.useSession();
 
+  // Better Auth flips `isPending` on every session fetch — including the
+  // background refetches it runs on window focus, connectivity changes and
+  // cross-tab broadcasts — and only clears it when that request settles.
+  // `isLoading` must describe the initial session load only, otherwise the
+  // navbar swaps the Login/Register links for skeletons on every tab focus.
+  const [sessionResolved, setSessionResolved] = useState(false);
+
+  if (!isPending && !sessionResolved) {
+    setSessionResolved(true);
+  }
+
   const user = useMemo(
     () => (data ? toSessionUser(data.user) : null),
     [data]
@@ -68,11 +80,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       isAuthenticated: user !== null,
-      isLoading: isPending,
+      isLoading: isPending && !sessionResolved,
       error: error ? (error.message ?? null) : null,
       signOut,
     }),
-    [user, isPending, error, signOut]
+    [user, isPending, sessionResolved, error, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

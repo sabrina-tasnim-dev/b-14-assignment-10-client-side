@@ -7,7 +7,9 @@ import { fetchBooking, managerNextStatuses } from "@/lib/api/bookings";
 import type { Booking } from "@/types";
 import { DataPanel } from "./DataPanel";
 import { BookingStatusActions } from "./BookingStatusActions";
+import { BookingPayButton, canPayForBooking } from "./BookingPayButton";
 import {
+  BOOKING_PAYMENT_STATUS_CLASSES,
   BOOKING_STATUS_CLASSES,
   formatDate,
   formatBookingStatus,
@@ -156,6 +158,20 @@ export function BookingDetailsView({
               <DetailRow label="Total price">
                 {displayedBooking.totalPrice ?? "—"}
               </DetailRow>
+              <DetailRow label="Payment">
+                <Badge
+                  variant="outline"
+                  className={
+                    displayedBooking.paymentStatus === "paid"
+                      ? BOOKING_PAYMENT_STATUS_CLASSES.paid
+                      : BOOKING_PAYMENT_STATUS_CLASSES.unpaid
+                  }
+                >
+                  {displayedBooking.paymentStatus === "paid"
+                    ? "Paid"
+                    : "Unpaid"}
+                </Badge>
+              </DetailRow>
               <DetailRow label="Created">
                 {formatDate(displayedBooking.createdAt)}
               </DetailRow>
@@ -170,6 +186,25 @@ export function BookingDetailsView({
                 </div>
               )}
             </dl>
+
+            {scope === "customer" && canPayForBooking(displayedBooking) && (
+              <div className="rounded-lg bg-brand-cream/70 px-3 py-3 ring-1 ring-brand-forest/10">
+                <p className="text-xs font-semibold tracking-wider text-brand-forest/80 uppercase">
+                  Payment due
+                </p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-brand-charcoal">
+                    {displayedBooking.totalPrice} BDT is due for this
+                    completed booking.
+                  </p>
+                  <BookingPayButton
+                    booking={displayedBooking}
+                    size="sm"
+                    align="start"
+                  />
+                </div>
+              </div>
+            )}
 
             {canManage &&
               managerNextStatuses(displayedBooking.status).length > 0 && (

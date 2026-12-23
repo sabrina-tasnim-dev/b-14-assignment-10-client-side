@@ -21,6 +21,7 @@ export type Booking = {
   guestCount: number;
   specialRequirements?: string;
   status: BookingStatus;
+  paymentStatus?: "unpaid" | "paid";
   totalPrice?: number;
   createdAt: string;
   updatedAt?: string;

@@ -44,8 +44,17 @@ export const PAYMENT_STATUS_CLASSES: Record<PaymentStatus, string> = {
   pending: "border-brand-orange/40 bg-brand-orange/10 text-brand-terracotta",
   paid: "border-brand-forest/30 bg-brand-light/60 text-brand-forest",
   failed: "border-destructive/40 bg-destructive/10 text-destructive",
+  cancelled: "border-brand-forest/20 bg-muted text-muted-foreground",
   refunded:
     "border-brand-terracotta/40 bg-brand-terracotta/10 text-brand-terracotta",
+};
+
+export const BOOKING_PAYMENT_STATUS_CLASSES: Record<
+  "paid" | "unpaid",
+  string
+> = {
+  paid: "border-brand-forest/30 bg-brand-light/60 text-brand-forest",
+  unpaid: "border-brand-orange/40 bg-brand-orange/10 text-brand-terracotta",
 };
 
 export const APPLICATION_STATUS_CLASSES: Record<

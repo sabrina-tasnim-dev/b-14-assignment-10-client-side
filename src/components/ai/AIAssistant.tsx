@@ -49,6 +49,7 @@ export function AIAssistant() {
     setLoading(true);
 
     try {
+        console.log("AI API URL:", `${API_URL}/api/ai/chat`);
       const response = await fetch(`${API_URL}/api/ai/chat`, {
         method: "POST",
         headers: {
