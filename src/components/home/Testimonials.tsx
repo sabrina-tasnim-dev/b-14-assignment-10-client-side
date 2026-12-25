@@ -1,7 +1,13 @@
-import { MessageSquareIcon, StarIcon } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRightIcon,
+  MessageSquareIcon,
+  QuoteIcon,
+  StarIcon,
+} from "lucide-react";
 import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import type { Review } from "@/types";
 import { SectionHeading } from "./SectionHeading";
@@ -50,13 +56,50 @@ function TestimonialSkeleton() {
   );
 }
 
+function TestimonialsEmptyState() {
+  return (
+    <div
+      role="status"
+      className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl bg-brand-cream px-6 py-14 text-center ring-1 ring-brand-forest/10"
+    >
+      <span
+        aria-hidden="true"
+        className="flex size-14 items-center justify-center rounded-full bg-brand-light text-brand-forest"
+      >
+        <QuoteIcon className="size-6" />
+      </span>
+      <span aria-hidden="true" className="flex items-center gap-1">
+        {Array.from({ length: 5 }, (_, index) => (
+          <StarIcon key={index} className="size-4 text-brand-forest/30" />
+        ))}
+      </span>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-base font-semibold text-brand-charcoal">
+          No reviews yet
+        </p>
+        <p className="max-w-sm text-sm leading-relaxed text-brand-forest/80">
+          Verified reviews from customers appear here once their events are
+          catered. Your experience could be the first one on this list.
+        </p>
+      </div>
+      <Link
+        href="/packages"
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        Explore catering packages
+        <ArrowRightIcon />
+      </Link>
+    </div>
+  );
+}
+
 export function Testimonials({
   reviews,
   loading,
   error,
   onRetry,
 }: TestimonialsProps) {
-  const items = reviews ?? [];
+  const items = (reviews ?? []).slice(0, 3);
 
   return (
     <section aria-labelledby="testimonials-heading" className="bg-white">
@@ -86,11 +129,7 @@ export function Testimonials({
               onRetry={onRetry}
             />
           ) : items.length === 0 ? (
-            <EmptyState
-              icon={MessageSquareIcon}
-              title="No reviews yet"
-              description="Reviews from completed events will appear here as soon as they are shared."
-            />
+            <TestimonialsEmptyState />
           ) : (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((review) => (

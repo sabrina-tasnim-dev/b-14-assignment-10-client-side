@@ -43,7 +43,9 @@ export function FeaturedPackages({
   error,
   onRetry,
 }: FeaturedPackagesProps) {
-  const items = packages ?? [];
+  const items = (packages ?? [])
+    .filter((pkg) => pkg.status !== "draft")
+    .slice(0, 4);
 
   return (
     <section aria-labelledby="featured-heading" className="bg-white">
@@ -60,8 +62,9 @@ export function FeaturedPackages({
             <div
               role="status"
               aria-label="Loading featured packages"
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
             >
+              <PackageCardSkeleton />
               <PackageCardSkeleton />
               <PackageCardSkeleton />
               <PackageCardSkeleton />
@@ -87,7 +90,7 @@ export function FeaturedPackages({
               }
             />
           ) : (
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {items.map((pkg) => (
                 <li key={pkg.id} className="h-full">
                   <Card className="h-full pt-0 transition-shadow hover:shadow-lg">
