@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { UtensilsCrossedIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "cn";
 import type { MenuItem } from "@/types";
@@ -30,9 +29,11 @@ export function MenuItemCard({ item, className }: MenuItemCardProps) {
         ) : (
           <div
             aria-hidden="true"
-            className="flex h-full w-full items-center justify-center bg-brand-light/50 text-brand-forest"
+            className="flex h-full w-full items-center justify-center bg-brand-light/50 px-4 text-center"
           >
-            <UtensilsCrossedIcon className="size-8" />
+            <span className="text-sm font-medium text-brand-forest">
+              {item.name}
+            </span>
           </div>
         )}
       </div>

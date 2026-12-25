@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Package } from "@/types";
+import { resolveMenuItemImage } from "@/data/menuImages";
 import { PackageGallery } from "./PackageGallery";
 
 type PackageDetailsViewProps = {
@@ -134,12 +135,21 @@ export function PackageDetailsView({
     );
   }
 
-  const images = pkg.images?.length
-    ? pkg.images
-    : pkg.image
-      ? [pkg.image]
-      : [];
-  const menuItems = pkg.menuItems ?? [];
+  // Original package image first (full-resolution source), then any extra
+  // gallery images — every existing URL is preserved, duplicates removed.
+  const images = [
+    ...new Set(
+      [pkg.image, ...(pkg.images ?? [])].filter(
+        (value): value is string => Boolean(value)
+      )
+    ),
+  ];
+  const menuSeed = pkg.manager?.id ?? pkg.id;
+  const menuItems = (pkg.menuItems ?? []).map((item) =>
+    item.image
+      ? item
+      : { ...item, image: resolveMenuItemImage(item.name, menuSeed) }
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
