@@ -2,14 +2,12 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { sendChatMessage } from "@/lib/api/ai";
 
 type Message = {
   role: "assistant" | "user";
   content: string;
 };
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export function AIAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -49,32 +47,17 @@ export function AIAssistant() {
     setLoading(true);
 
     try {
-        console.log("AI API URL:", `${API_URL}/api/ai/chat`);
-      const response = await fetch(`${API_URL}/api/ai/chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: question,
-          ...(budget.trim() && { budget: Number(budget) }),
-          ...(guestCount.trim() && {
-            guestCount: Number(guestCount),
-          }),
-        }),
+      const answer = await sendChatMessage({
+        message: question,
+        ...(budget.trim() && { budget: Number(budget) }),
+        ...(guestCount.trim() && { guestCount: Number(guestCount) }),
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "AI service is unavailable.");
-      }
 
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: result.answer,
+          content: answer,
         },
       ]);
     } catch (error) {
@@ -83,7 +66,7 @@ export function AIAssistant() {
         {
           role: "assistant",
           content:
-            error instanceof Error
+            error instanceof Error && error.message
               ? error.message
               : "Something went wrong. Please try again.",
         },
