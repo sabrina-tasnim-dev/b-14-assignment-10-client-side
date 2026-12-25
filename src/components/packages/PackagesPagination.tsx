@@ -41,7 +41,9 @@ export function PackagesPagination({
 }: PackagesPaginationProps) {
   if (totalPages <= 1) return null;
 
-  const items = getPageItems(page, totalPages);
+  // Keep the highlighted page inside the valid range for out-of-range URLs.
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const items = getPageItems(currentPage, totalPages);
 
   return (
     <nav
@@ -52,8 +54,8 @@ export function PackagesPagination({
         type="button"
         variant="outline"
         size="sm"
-        disabled={page <= 1}
-        onClick={() => onPageChange(page - 1)}
+        disabled={currentPage <= 1}
+        onClick={() => onPageChange(currentPage - 1)}
         aria-label="Previous page"
       >
         <ChevronLeftIcon />
@@ -74,14 +76,14 @@ export function PackagesPagination({
             <li key={item}>
               <Button
                 type="button"
-                variant={item === page ? "secondary" : "ghost"}
+                variant={item === currentPage ? "secondary" : "ghost"}
                 size="sm"
                 className={cn(
-                  item === page &&
+                  item === currentPage &&
                     "pointer-events-none font-semibold text-brand-charcoal"
                 )}
                 aria-label={`Page ${item}`}
-                aria-current={item === page ? "page" : undefined}
+                aria-current={item === currentPage ? "page" : undefined}
                 onClick={() => onPageChange(item)}
               >
                 {item}
@@ -95,8 +97,8 @@ export function PackagesPagination({
         type="button"
         variant="outline"
         size="sm"
-        disabled={page >= totalPages}
-        onClick={() => onPageChange(page + 1)}
+        disabled={currentPage >= totalPages}
+        onClick={() => onPageChange(currentPage + 1)}
         aria-label="Next page"
       >
         Next

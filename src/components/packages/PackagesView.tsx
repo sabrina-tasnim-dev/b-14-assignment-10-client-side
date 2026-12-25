@@ -178,7 +178,7 @@ export function PackagesView({
               <ErrorState
                 title="Couldn't load packages"
                 description={error}
-                onRetry={onRetry}
+                onRetry={onRetry ?? (() => router.refresh())}
               />
             ) : items.length === 0 ? (
               <EmptyState
