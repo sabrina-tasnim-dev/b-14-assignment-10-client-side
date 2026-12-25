@@ -183,8 +183,6 @@ export function attachPackageCategories(
   );
 }
 
-export const PACKAGES_PAGE_SIZE = 6;
-
 export type PackagesQueryResult = {
   items: Package[];
   pagination: Pagination;
@@ -235,13 +233,10 @@ export function applyPackagesQuery(
   filtered.sort(comparators[query.sort]);
 
   const total = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(total / PACKAGES_PAGE_SIZE));
-  const page = Math.min(Math.max(1, query.page), totalPages);
-  const start = (page - 1) * PACKAGES_PAGE_SIZE;
 
   return {
-    items: filtered.slice(start, start + PACKAGES_PAGE_SIZE),
-    pagination: { page, pageSize: PACKAGES_PAGE_SIZE, total, totalPages },
+    items: filtered,
+    pagination: { page: 1, pageSize: total, total, totalPages: 1 },
   };
 }
 

@@ -16,7 +16,6 @@ import {
 import type { Category, Package, Pagination } from "@/types";
 import { PackageCard } from "./PackageCard";
 import { PackageFilters, type PackageFilterValues } from "./PackageFilters";
-import { PackagesPagination } from "./PackagesPagination";
 
 type PackagesViewProps = {
   query: PackagesQuery;
@@ -212,15 +211,6 @@ export function PackagesView({
             )}
           </div>
 
-          {pagination && !loading && !error && items.length > 0 && (
-            <div className="mt-8">
-              <PackagesPagination
-                page={query.page}
-                totalPages={pagination.totalPages}
-                onPageChange={(page) => pushFilters(toFilters(query), page)}
-              />
-            </div>
-          )}
         </div>
       </section>
     </>
