@@ -15,6 +15,8 @@ export type PackageManager = Pick<User, "id" | "name"> & {
   email?: string;
 };
 
+export type PackageStatus = "draft" | "published";
+
 export type Package = {
   id: string;
   name: string;
@@ -28,6 +30,8 @@ export type Package = {
   menuItems?: MenuItem[];
   manager?: PackageManager;
   isFeatured?: boolean;
+  /** Missing status means a package created before drafts existed. */
+  status?: PackageStatus;
   createdAt: string;
   updatedAt?: string;
 };
