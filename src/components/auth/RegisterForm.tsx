@@ -44,6 +44,10 @@ const initialValues: RegisterFormValues = {
   confirmPassword: "",
 };
 
+type RegisterFormProps = {
+  redirectTo?: string | null;
+};
+
 type RegisterAccountType = "customer" | "manager";
 
 type ManagerApplicationState =
@@ -52,11 +56,26 @@ type ManagerApplicationState =
   | { phase: "duplicate"; message: string }
   | { phase: "error"; message: string };
 
-export function RegisterForm() {
+export function RegisterForm({ redirectTo }: RegisterFormProps) {
   const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuth();
   const formRef = useRef<HTMLFormElement>(null);
   const hasRedirectedRef = useRef(false);
+
+  const safeRedirectTo =
+    redirectTo &&
+    redirectTo.startsWith("/") &&
+    !redirectTo.startsWith("//")
+      ? redirectTo
+      : null;
+
+  const loginHref = safeRedirectTo
+    ? `/login?redirectTo=${encodeURIComponent(safeRedirectTo)}`
+    : "/login";
+
+  const googleCallbackPath = safeRedirectTo
+    ? `/register?redirectTo=${encodeURIComponent(safeRedirectTo)}`
+    : "/register";
 
   const [values, setValues] = useState<RegisterFormValues>(initialValues);
   const [accountType, setAccountType] =
@@ -74,15 +93,23 @@ export function RegisterForm() {
 
   useEffect(() => {
     if (isLoading || !isAuthenticated || hasRedirectedRef.current) return;
+
     hasRedirectedRef.current = true;
-    router.replace(resolvePostAuthPath(null, user?.role ?? null));
-  }, [isLoading, isAuthenticated, user, router]);
+
+    const destination =
+      user?.role === "customer" ? safeRedirectTo : null;
+
+    router.replace(
+      resolvePostAuthPath(destination, user?.role ?? null)
+    );
+  }, [isLoading, isAuthenticated, user, safeRedirectTo, router]);
 
   function handleChange(field: keyof RegisterFormValues) {
     return (event: ChangeEvent<HTMLInputElement>) => {
       const next = { ...values, [field]: event.target.value };
       setValues(next);
       setFormError(null);
+
       if (Object.keys(errors).length > 0) {
         setErrors(validateRegisterForm(next));
       }
@@ -110,6 +137,7 @@ export function RegisterForm() {
     }
 
     setSubmitting(true);
+
     try {
       const { data, error } = await authClient.signUp.email({
         name: values.name.trim(),
@@ -127,8 +155,15 @@ export function RegisterForm() {
         return;
       }
 
+      const newRole = roleFromUser(data?.user);
+
       const signedInPath = data?.token
-        ? resolvePostAuthPath(null, roleFromUser(data.user))
+        ? resolvePostAuthPath(
+            accountType === "customer" && newRole === "customer"
+              ? safeRedirectTo
+              : null,
+            newRole
+          )
         : null;
 
       if (accountType === "manager") {
@@ -165,6 +200,10 @@ export function RegisterForm() {
         return;
       }
 
+      if (safeRedirectTo) {
+        setPostAuthPath(loginHref);
+      }
+
       setAccountCreated(true);
     } catch {
       setFormError(
@@ -184,7 +223,7 @@ export function RegisterForm() {
           <>
             Already registered?{" "}
             <Link
-              href="/login"
+              href={loginHref}
               className="font-medium text-brand-orange underline-offset-2 hover:underline"
             >
               Sign in
@@ -211,40 +250,50 @@ export function RegisterForm() {
                 className="mt-0.5 size-4 shrink-0"
               />
             )}
+
             {createdAsManager
               ? managerApplication?.phase === "success"
                 ? "Your account is active as a Customer. A CaterPro administrator must approve your manager application before your role changes."
                 : "Your CaterPro account has been created."
               : "You can now sign in with your email and password to start using CaterPro."}
           </p>
-          {createdAsManager && managerApplication?.phase === "submitting" && (
-            <p className="text-xs text-muted-foreground">
-              Submitting your manager application…
-            </p>
-          )}
-          {createdAsManager && managerApplication?.phase === "success" && (
-            <p className="text-xs text-muted-foreground">
-              {managerApplication.message} — your application is pending
-              review.
-            </p>
-          )}
-          {createdAsManager && managerApplication?.phase === "duplicate" && (
-            <p className="text-xs text-muted-foreground">
-              {managerApplication.message}. A CaterPro administrator will
-              review your existing application.
-            </p>
-          )}
-          {createdAsManager && managerApplication?.phase === "error" && (
-            <p
-              role="alert"
-              className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-            >
-              We couldn&apos;t submit your manager application:{" "}
-              {managerApplication.message}. Sign in with your new account and
-              apply again — your registration is already complete, so you
-              don&apos;t need to create another account.
-            </p>
-          )}
+
+          {createdAsManager &&
+            managerApplication?.phase === "submitting" && (
+              <p className="text-xs text-muted-foreground">
+                Submitting your manager application…
+              </p>
+            )}
+
+          {createdAsManager &&
+            managerApplication?.phase === "success" && (
+              <p className="text-xs text-muted-foreground">
+                {managerApplication.message} — your application is pending
+                review.
+              </p>
+            )}
+
+          {createdAsManager &&
+            managerApplication?.phase === "duplicate" && (
+              <p className="text-xs text-muted-foreground">
+                {managerApplication.message}. A CaterPro administrator will
+                review your existing application.
+              </p>
+            )}
+
+          {createdAsManager &&
+            managerApplication?.phase === "error" && (
+              <p
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              >
+                We couldn&apos;t submit your manager application:{" "}
+                {managerApplication.message}. Sign in with your new account
+                and apply again — your registration is already complete, so
+                you don&apos;t need to create another account.
+              </p>
+            )}
+
           <Button
             type="button"
             size="lg"
@@ -252,7 +301,9 @@ export function RegisterForm() {
             disabled={submitting}
             onClick={() => router.replace(postAuthPath ?? "/login")}
           >
-            {postAuthPath ? "Go to dashboard" : "Continue to login"}
+            {postAuthPath && !postAuthPath.startsWith("/login")
+              ? "Go to dashboard"
+              : "Continue to login"}
             <LogInIcon />
           </Button>
         </div>
@@ -268,7 +319,7 @@ export function RegisterForm() {
         <>
           Already have an account?{" "}
           <Link
-            href="/login"
+            href={loginHref}
             className="font-medium text-brand-orange underline-offset-2 hover:underline"
           >
             Sign in
@@ -293,11 +344,14 @@ export function RegisterForm() {
               *
             </span>
           </p>
+
           <div
             role="group"
             aria-labelledby="register-account-type-label"
             aria-describedby={
-              accountType === "manager" ? "register-account-type-hint" : undefined
+              accountType === "manager"
+                ? "register-account-type-hint"
+                : undefined
             }
             className="grid grid-cols-2 gap-2"
           >
@@ -317,6 +371,7 @@ export function RegisterForm() {
                 Register as Customer
               </span>
             </button>
+
             <button
               type="button"
               onClick={() => setAccountType("manager")}
@@ -334,6 +389,7 @@ export function RegisterForm() {
               </span>
             </button>
           </div>
+
           {accountType === "manager" && (
             <p
               id="register-account-type-hint"
@@ -355,6 +411,7 @@ export function RegisterForm() {
               *
             </span>
           </label>
+
           <Input
             id="register-name"
             name="name"
@@ -367,6 +424,7 @@ export function RegisterForm() {
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "register-name-error" : undefined}
           />
+
           <FieldError id="register-name-error" message={errors.name} />
         </div>
 
@@ -380,6 +438,7 @@ export function RegisterForm() {
               *
             </span>
           </label>
+
           <Input
             id="register-email"
             name="email"
@@ -394,6 +453,7 @@ export function RegisterForm() {
               errors.email ? "register-email-error" : undefined
             }
           />
+
           <FieldError id="register-email-error" message={errors.email} />
         </div>
 
@@ -407,6 +467,7 @@ export function RegisterForm() {
               *
             </span>
           </label>
+
           <div className="relative">
             <Input
               id="register-password"
@@ -423,6 +484,7 @@ export function RegisterForm() {
               }
               className="pr-10"
             />
+
             <button
               type="button"
               aria-label={showPassword ? "Hide password" : "Show password"}
@@ -437,6 +499,7 @@ export function RegisterForm() {
               )}
             </button>
           </div>
+
           <FieldError id="register-password-error" message={errors.password} />
         </div>
 
@@ -450,6 +513,7 @@ export function RegisterForm() {
               *
             </span>
           </label>
+
           <div className="relative">
             <Input
               id="register-confirm-password"
@@ -468,6 +532,7 @@ export function RegisterForm() {
               }
               className="pr-10"
             />
+
             <button
               type="button"
               aria-label={
@@ -486,6 +551,7 @@ export function RegisterForm() {
               )}
             </button>
           </div>
+
           <FieldError
             id="register-confirm-password-error"
             message={errors.confirmPassword}
@@ -523,11 +589,13 @@ export function RegisterForm() {
 
       <div className="mt-5 flex flex-col gap-3">
         <OrDivider />
+
         <GoogleSignInButton
-          callbackPath="/register"
+          callbackPath={googleCallbackPath}
           onError={setFormError}
           disabled={submitting}
         />
+
         {accountType === "manager" && (
           <p className="text-center text-xs text-muted-foreground">
             Google sign-up always creates a Customer account.

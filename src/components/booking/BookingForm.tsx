@@ -1,12 +1,15 @@
 "use client";
+
 import { apiFetch } from "@/lib/api";
 import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { CalendarCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/providers/AuthProvider";
 
 export type BookingFormValues = {
   eventDate: string;
@@ -25,7 +28,12 @@ export type BookingRequest = {
 
 type BookingFormErrors = Partial<Record<keyof BookingFormValues, string>>;
 
-type BookingFormStatus = "idle" | "notice" | "sent" | "failed";
+type BookingFormStatus =
+  | "idle"
+  | "notice"
+  | "sent"
+  | "failed"
+  | "unauthorized";
 
 type BookingFormProps = {
   packageId: string;
@@ -72,6 +80,7 @@ function validateBookingForm(
   }
 
   const guestCount = values.guestCount.trim();
+
   if (!guestCount) {
     errors.guestCount = "Please enter the expected guest count.";
   } else if (!/^\d+$/.test(guestCount) || Number(guestCount) < 1) {
@@ -89,6 +98,7 @@ function validateBookingForm(
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
+
   return (
     <p id={id} role="alert" className="text-xs text-destructive">
       {message}
@@ -102,20 +112,28 @@ export function BookingForm({
   onSubmit,
 }: BookingFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+
   const [values, setValues] = useState<BookingFormValues>(initialValues);
   const [errors, setErrors] = useState<BookingFormErrors>({});
   const [status, setStatus] = useState<BookingFormStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
 
-  const minGuests = Math.max(minimumGuests ?? DEFAULT_MINIMUM_GUESTS, DEFAULT_MINIMUM_GUESTS);
+  const minGuests = Math.max(
+    minimumGuests ?? DEFAULT_MINIMUM_GUESTS,
+    DEFAULT_MINIMUM_GUESTS
+  );
 
   function handleChange(field: keyof BookingFormValues) {
-    return (
-      event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
+    return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const next = { ...values, [field]: event.target.value };
+
       setValues(next);
       setStatus("idle");
+
       if (Object.keys(errors).length > 0) {
         setErrors(validateBookingForm(next, minGuests));
       }
@@ -124,6 +142,23 @@ export function BookingForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    // Wait until the existing authentication session has been resolved.
+    if (authLoading) return;
+
+    // Only unauthenticated users are redirected to registration.
+    if (!isAuthenticated) {
+      router.push(
+        `/register?redirectTo=${encodeURIComponent(pathname)}`
+      );
+      return;
+    }
+
+    // Only customers can submit booking requests.
+    if (user?.role !== "customer") {
+      setStatus("unauthorized");
+      return;
+    }
 
     const validation = validateBookingForm(values, minGuests);
     setErrors(validation);
@@ -143,12 +178,15 @@ export function BookingForm({
       location: values.location.trim(),
       guestCount: Number(values.guestCount.trim()),
     };
+
     const requirements = values.specialRequirements.trim();
+
     if (requirements) {
       request.specialRequirements = requirements;
     }
 
     setSubmitting(true);
+
     try {
       if (onSubmit) {
         await onSubmit(request);
@@ -174,6 +212,7 @@ export function BookingForm({
       <h2 className="font-heading text-2xl font-semibold text-brand-charcoal">
         Booking details
       </h2>
+
       <p className="mt-2 text-sm text-brand-forest">
         Tell us about your event so our catering manager can review
         availability for this package.
@@ -197,6 +236,7 @@ export function BookingForm({
                 *
               </span>
             </label>
+
             <Input
               id="booking-event-date"
               name="eventDate"
@@ -210,6 +250,7 @@ export function BookingForm({
                 errors.eventDate ? "booking-event-date-error" : undefined
               }
             />
+
             <FieldError
               id="booking-event-date-error"
               message={errors.eventDate}
@@ -226,6 +267,7 @@ export function BookingForm({
                 *
               </span>
             </label>
+
             <Input
               id="booking-guest-count"
               name="guestCount"
@@ -242,6 +284,7 @@ export function BookingForm({
                 errors.guestCount ? "booking-guest-count-error" : undefined
               }
             />
+
             <FieldError
               id="booking-guest-count-error"
               message={errors.guestCount}
@@ -259,6 +302,7 @@ export function BookingForm({
               *
             </span>
           </label>
+
           <Input
             id="booking-location"
             name="location"
@@ -273,7 +317,11 @@ export function BookingForm({
               errors.location ? "booking-location-error" : undefined
             }
           />
-          <FieldError id="booking-location-error" message={errors.location} />
+
+          <FieldError
+            id="booking-location-error"
+            message={errors.location}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -286,6 +334,7 @@ export function BookingForm({
               (optional)
             </span>
           </label>
+
           <Textarea
             id="booking-special-requirements"
             name="specialRequirements"
@@ -301,6 +350,7 @@ export function BookingForm({
                 : "booking-special-requirements-hint"
             }
           />
+
           <p
             id="booking-special-requirements-hint"
             className="text-xs text-muted-foreground"
@@ -308,6 +358,7 @@ export function BookingForm({
             {values.specialRequirements.trim().length}/{MAX_REQUIREMENTS_LENGTH}{" "}
             characters
           </p>
+
           <FieldError
             id="booking-special-requirements-error"
             message={errors.specialRequirements}
@@ -328,6 +379,15 @@ export function BookingForm({
               contact our team
             </Link>{" "}
             and we&apos;ll confirm your event manually.
+          </p>
+        )}
+
+        {status === "unauthorized" && (
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          >
+            Only customer accounts can submit catering bookings.
           </p>
         )}
 
@@ -362,7 +422,12 @@ export function BookingForm({
           <p className="text-xs text-muted-foreground">
             No payment is required to request a booking.
           </p>
-          <Button type="submit" size="lg" disabled={submitting}>
+
+          <Button
+            type="submit"
+            size="lg"
+            disabled={submitting || authLoading}
+          >
             {submitting ? "Submitting..." : "Submit booking request"}
             <CalendarCheckIcon />
           </Button>
