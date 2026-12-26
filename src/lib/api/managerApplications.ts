@@ -15,6 +15,8 @@ export type ManagerApplication = {
   reviewNote?: string;
   reviewedBy?: string;
   reviewedAt?: string;
+  /** False when the applicant's account no longer exists. */
+  applicantExists?: boolean;
 };
 
 export type ManagerApplicationReview = {

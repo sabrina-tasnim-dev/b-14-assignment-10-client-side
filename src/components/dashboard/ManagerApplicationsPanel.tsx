@@ -208,7 +208,17 @@ export function ManagerApplicationsPanel() {
             {applications.map((application) => (
               <TableRow key={application.id}>
                 <TableCell className="font-medium text-brand-charcoal">
-                  {application.applicantName}
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                    {application.applicantName}
+                    {application.applicantExists === false && (
+                      <Badge
+                        variant="outline"
+                        className="border-destructive/40 text-destructive"
+                      >
+                        Account missing
+                      </Badge>
+                    )}
+                  </span>
                 </TableCell>
                 <TableCell className="max-w-48 truncate text-muted-foreground">
                   {application.applicantEmail}
@@ -290,6 +300,16 @@ export function ManagerApplicationsPanel() {
                 </DetailRow>
               </dl>
 
+              {detail.applicantExists === false && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+                >
+                  The applicant&apos;s account no longer exists, so this
+                  application cannot be approved. You can still reject it.
+                </p>
+              )}
+
               <div className="rounded-lg bg-brand-cream/70 px-3 py-2.5 ring-1 ring-brand-forest/10">
                 <p className="text-xs font-semibold tracking-wider text-brand-forest/80 uppercase">
                   Message
@@ -368,7 +388,14 @@ export function ManagerApplicationsPanel() {
                 </Button>
                 <Button
                   onClick={() => submitReview("approved")}
-                  disabled={reviewing !== null}
+                  disabled={
+                    reviewing !== null || detail.applicantExists === false
+                  }
+                  title={
+                    detail.applicantExists === false
+                      ? "The applicant's account no longer exists"
+                      : undefined
+                  }
                 >
                   {reviewing === "approved" ? "Approving…" : "Approve"}
                 </Button>

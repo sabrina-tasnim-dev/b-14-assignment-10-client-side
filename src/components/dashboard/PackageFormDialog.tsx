@@ -37,6 +37,7 @@ type FormValues = {
   categoryId: string;
   pricePerPerson: string;
   minimumGuests: string;
+  status: string;
 };
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
@@ -54,6 +55,7 @@ const emptyValues: FormValues = {
   categoryId: "",
   pricePerPerson: "",
   minimumGuests: "",
+  status: "published",
 };
 
 function toFormValues(pkg: Package): FormValues {
@@ -64,6 +66,7 @@ function toFormValues(pkg: Package): FormValues {
     pricePerPerson: String(pkg.pricePerPerson),
     minimumGuests:
       pkg.minimumGuests !== undefined ? String(pkg.minimumGuests) : "",
+    status: pkg.status === "draft" ? "draft" : "published",
   };
 }
 
@@ -218,6 +221,13 @@ export function PackageFormDialog({
     }
   }
 
+  function handleStatusChange(value: string | null) {
+    if (!value) return;
+
+    setValues((current) => ({ ...current, status: value }));
+    setSubmitError(null);
+  }
+
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -284,6 +294,7 @@ export function PackageFormDialog({
       description: values.description.trim(),
       categoryId: values.categoryId,
       pricePerPerson: Number(values.pricePerPerson.trim()),
+      status: values.status === "draft" ? "draft" : "published",
       image: "",
     };
 
@@ -538,6 +549,38 @@ export function PackageFormDialog({
                 message={errors.minimumGuests}
               />
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="package-status"
+              className="text-sm font-medium text-brand-charcoal"
+            >
+              Visibility
+            </label>
+
+            <Select
+              value={values.status}
+              onValueChange={handleStatusChange}
+              items={{
+                published: "Published",
+                draft: "Draft",
+              }}
+            >
+              <SelectTrigger id="package-status" className="w-full">
+                <SelectValue placeholder="Select visibility" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="published">Published</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <p className="text-xs text-muted-foreground">
+              Drafts are hidden from the public package list until they are
+              published.
+            </p>
           </div>
 
           {/* Package Image Upload */}
