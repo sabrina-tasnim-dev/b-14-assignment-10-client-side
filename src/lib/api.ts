@@ -33,7 +33,11 @@ export async function apiFetch(
   const result = await response.json();
 
   if (!response.ok) {
-    throw new Error(result.message || "API request failed");
+    const error = new Error(
+      result.message || "API request failed"
+    ) as Error & { status?: number };
+    error.status = response.status;
+    throw error;
   }
 
   return result;

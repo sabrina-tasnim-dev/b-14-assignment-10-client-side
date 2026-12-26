@@ -6,6 +6,11 @@ export async function fetchPayments(): Promise<Payment[]> {
   return result.data ?? [];
 }
 
+// The backend answers 409 when a booking has already been verified as paid.
+export function isAlreadyPaidError(err: unknown): boolean {
+  return err instanceof Error && (err as Error & { status?: number }).status === 409;
+}
+
 // Starts an SSLCommerz checkout session for one of the customer's own
 // completed bookings. The server derives the amount from MongoDB.
 export async function startPayment(bookingId: string): Promise<{

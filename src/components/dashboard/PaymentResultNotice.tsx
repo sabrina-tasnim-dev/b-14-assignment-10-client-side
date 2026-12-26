@@ -39,6 +39,14 @@ const NOTICES: Record<string, { kind: NoticeKind; message: string }> = {
   },
 };
 
+// Backend reported a result we do not recognise — never assume success and
+// never start another attempt automatically.
+const UNKNOWN_NOTICE: { kind: NoticeKind; message: string } = {
+  kind: "info",
+  message:
+    "Your payment status is pending or could not be confirmed. No new payment attempt was created — it will update once the backend verifies it.",
+};
+
 type PaymentResultNoticeProps = {
   result?: string;
   bookingId?: string;
@@ -53,7 +61,7 @@ export function PaymentResultNotice({
 }: PaymentResultNoticeProps) {
   const [visible, setVisible] = useState(true);
 
-  const notice = result ? NOTICES[result] : undefined;
+  const notice = result ? (NOTICES[result] ?? UNKNOWN_NOTICE) : undefined;
 
   if (!notice || !visible) return null;
 
