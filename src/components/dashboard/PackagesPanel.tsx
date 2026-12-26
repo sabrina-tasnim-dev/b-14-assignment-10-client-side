@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { PackageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -78,7 +79,9 @@ export function PackagesPanel({
   const { user, isLoading: authLoading } = useAuth();
 
   const isManager = scope === "manager";
-  const shouldFetch = isManager && packages === undefined;
+const shouldFetch =
+  (scope === "manager" || scope === "admin") &&
+  packages === undefined;
 
   const refetch = useCallback(() => {
     setReloadKey((key) => key + 1);
@@ -233,7 +236,14 @@ export function PackagesPanel({
             {displayedPackages.map((pkg) => (
               <TableRow key={pkg.id}>
                 <TableCell className="font-medium text-brand-charcoal">
-                  {pkg.name}
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                    {pkg.name}
+                    {pkg.status === "draft" && (
+                      <Badge variant="outline" className="text-muted-foreground">
+                        Draft
+                      </Badge>
+                    )}
+                  </span>
                 </TableCell>
                 <TableCell>{categoryName(pkg)}</TableCell>
                 <TableCell className="text-right">{pkg.pricePerPerson}</TableCell>

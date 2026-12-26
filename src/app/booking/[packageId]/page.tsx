@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
 import { BookingView } from "@/components/booking/BookingView";
+import type { Metadata } from "next";
+import { BookingPageClient } from "@/components/booking/BookingPageClient";
 
 export const metadata: Metadata = {
   title: "Book Package",
@@ -12,5 +13,7 @@ export default async function BookingPage(
 ) {
   const { packageId } = await props.params;
 
-  return <BookingView packageId={packageId} />;
+  return <BookingPageClient packageId={packageId} />;
 }
+
+
