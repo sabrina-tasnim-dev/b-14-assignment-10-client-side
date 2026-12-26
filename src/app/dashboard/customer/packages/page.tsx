@@ -1,14 +1,14 @@
 import { PageHeader } from "@/components/dashboard/PageHeader";
-import { PackagesPanel } from "@/components/dashboard/PackagesPanel";
+import { CustomerPackagesPanel } from "@/components/dashboard/CustomerPackagesPanel";
 
 export default function CustomerPackagesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
         title="My Packages"
-        description="Review the catering packages you have booked for your events."
+        description="Browse the published catering packages and open one to view its details and book."
       />
-      <PackagesPanel scope="customer" />
+      <CustomerPackagesPanel />
     </div>
   );
 }

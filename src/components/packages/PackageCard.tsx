@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRightIcon, UtensilsCrossedIcon } from "lucide-react";
+import { ArrowRightIcon, UsersIcon, UtensilsCrossedIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -14,9 +14,10 @@ import type { Package } from "@/types";
 
 type PackageCardProps = {
   pkg: Package;
+  showMinimumGuests?: boolean;
 };
 
-export function PackageCard({ pkg }: PackageCardProps) {
+export function PackageCard({ pkg, showMinimumGuests }: PackageCardProps) {
   return (
     <Card className="h-full pt-0 transition-shadow hover:shadow-lg">
       {pkg.image ? (
@@ -50,6 +51,12 @@ export function PackageCard({ pkg }: PackageCardProps) {
         <CardDescription className="line-clamp-2">
           {pkg.description}
         </CardDescription>
+        {showMinimumGuests && typeof pkg.minimumGuests === "number" && (
+          <p className="flex items-center gap-1.5 text-sm text-brand-forest">
+            <UsersIcon aria-hidden="true" className="size-4" />
+            {pkg.minimumGuests} minimum guests
+          </p>
+        )}
       </CardHeader>
       <CardFooter>
         <Link

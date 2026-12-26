@@ -37,7 +37,7 @@ const CUSTOMER_NAV: DashboardNavItem[] = [
   {
     label: "My Packages",
     href: "/dashboard/customer/packages",
-    description: "Packages you have booked for your events.",
+    description: "Browse published catering packages and view their details.",
     icon: PackageIcon,
   },
   {
