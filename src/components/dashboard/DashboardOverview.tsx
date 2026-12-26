@@ -26,6 +26,7 @@ import { apiFetch } from "@/lib/api";
 import { dashboardPathForRole } from "@/lib/auth/session";
 import { useAuth } from "@/providers/AuthProvider";
 import { DASHBOARD_NAV, ROLE_LABELS } from "./nav";
+import { DashboardAnalytics } from "./DashboardAnalytics";
 
 type DashboardData = {
   role: string;
@@ -225,6 +226,7 @@ export function DashboardOverview() {
           </h2>
           <p className="text-sm text-muted-foreground">
             Your account statistics and recent catering activity.
+
           </p>
         </div>
 
@@ -332,6 +334,9 @@ export function DashboardOverview() {
           </>
         )}
       </section>
+      {(role === "admin" || role === "manager") && (
+  <DashboardAnalytics role={role} />
+)}
     </div>
   );
 }
