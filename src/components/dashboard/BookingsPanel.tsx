@@ -14,9 +14,11 @@ import {
 } from "@/components/ui/table";
 import type { Booking } from "@/types";
 import { fetchBookings } from "@/lib/api/bookings";
+import { fetchPublicReviews } from "@/lib/api/reviews";
 import { DataPanel } from "./DataPanel";
 import { BookingStatusActions } from "./BookingStatusActions";
 import { BookingPayButton } from "./BookingPayButton";
+import { BookingReviewButton } from "./BookingReviewButton";
 import {
   BOOKING_PAYMENT_STATUS_CLASSES,
   BOOKING_STATUS_CLASSES,
@@ -68,6 +70,9 @@ export function BookingsPanel({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [reviewedBookingIds, setReviewedBookingIds] = useState<Set<string>>(
+    new Set()
+  );
 
   const refetch = useCallback(() => {
     setReloadKey((key) => key + 1);
@@ -102,6 +107,35 @@ export function BookingsPanel({
       active = false;
     };
   }, [bookings, reloadKey]);
+
+  // Which bookings already have a review (one review per booking). Only the
+  // customer's bookings page needs this to hide duplicate submissions; the
+  // backend is always the authority on duplicates.
+  useEffect(() => {
+    if (scope !== "customer") return;
+
+    let active = true;
+
+    fetchPublicReviews()
+      .then((list) => {
+        if (active) {
+          setReviewedBookingIds(
+            new Set(
+              list
+                .map((review) => review.bookingId)
+                .filter((id): id is string => Boolean(id))
+            )
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setReviewedBookingIds(new Set());
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [scope, reloadKey]);
 
   const copy = COPY[scope];
   const showCustomer = scope !== "customer";
@@ -189,7 +223,14 @@ export function BookingsPanel({
               )}
               {showPayment && (
                 <TableCell className="text-right">
-                  <BookingPayButton booking={booking} />
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    <BookingPayButton booking={booking} />
+                    <BookingReviewButton
+                      booking={booking}
+                      alreadyReviewed={reviewedBookingIds.has(booking.id)}
+                      onSubmitted={refetch}
+                    />
+                  </div>
                 </TableCell>
               )}
             </TableRow>

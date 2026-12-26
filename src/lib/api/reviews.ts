@@ -1,4 +1,5 @@
-import type { Review } from "@/types";
+import { apiFetch } from "@/lib/api";
+import type { CreateReviewInput, Review } from "@/types";
 
 function publicApiBase(): string {
   const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -28,4 +29,22 @@ export async function fetchPublicReviews(): Promise<Review[]> {
   }
 
   return result.data as Review[];
+}
+
+export async function createReview(
+  input: CreateReviewInput
+): Promise<{ review: Review; message: string }> {
+  const result = (await apiFetch("/api/reviews", {
+    method: "POST",
+    body: JSON.stringify(input),
+  })) as { data?: Review; message?: string };
+
+  if (!result.data) {
+    throw new Error("Your review could not be submitted.");
+  }
+
+  return {
+    review: result.data,
+    message: result.message ?? "Review submitted successfully",
+  };
 }

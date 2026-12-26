@@ -10,3 +10,10 @@ export type Review = {
   comment?: string;
   createdAt: string;
 };
+
+export type CreateReviewInput = {
+  bookingId: string;
+  packageId: string;
+  rating: number;
+  comment?: string;
+};
